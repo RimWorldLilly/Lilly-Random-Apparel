@@ -34,7 +34,7 @@ public static class RandomApparelSettingsTabProvider
                 "LillyRandomApparel_TabTitle".Translate(),
                 DrawTab,
                 EquipmentSettingsTabPlacement.After,
-                EquipmentSettingsTabIds.ApparelAppearance,
+                Lilly.Framework.UI.EquipmentSettingsTabRegistry.CommonTabIds.First(tabId => tabId == "ApparelAppearance"),
                 1)
         };
     }
