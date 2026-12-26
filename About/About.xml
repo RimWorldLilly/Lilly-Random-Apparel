@@ -8,6 +8,11 @@
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
+      <packageId>Lilly.Clothes</packageId>
+      <displayName>Lilly-Clothes</displayName>
+      <downloadUrl>https://github.com/RimWorldLilly/Lilly-Clothes</downloadUrl>
+    </li>
+    <li>
       <packageId>Lilly.Framework</packageId>
       <displayName>Lilly Framework</displayName>
       <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
