@@ -5,6 +5,7 @@
 - Target RimWorld 1.7 only.
 - This repository owns the random apparel ThingDef, source appearance pool, per-item appearance selection, worn graphic patch, and texture-pool UI provider.
 - Do not move unrelated apparel stats, crafting presets, color settings, or Lilly-Clothes apparel-management features into this repository.
+- Lilly-Clothes is a required dependency because the random apparel ThingDef intentionally inherits LillyClothes_ClothingBase. This preserves the original tailoring bench, recipe settings, body coverage, and apparel layer.
 - Do not modify Lilly Framework for this consumer-specific tab. Use its public Custom Settings Tab API.
 
 ## Identity and save compatibility
