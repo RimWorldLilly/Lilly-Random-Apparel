@@ -13,9 +13,9 @@ RimWorld 1.7용 랜덤 의상 외형 모드입니다.
 
 ## UI 통합
 
-랜덤 텍스처 풀 관리 탭은 Lilly-Clothes의 **의류 프리셋 관리** 창에 추가됩니다. Lilly Framework의 Custom Settings Tab API를 사용하며 Framework 자체는 수정하지 않습니다.
+새 모드는 기존 전용 재봉 작업대, 레시피 사용자, 레이어, 저장고 카테고리 및 몸체 커버리지를 유지하기 위해 Lilly-Clothes의 의류 베이스를 상속합니다. 따라서 Lilly-Clothes와 Lilly Framework가 필수 의존성입니다.
 
-Lilly-Clothes가 설치되지 않은 경우에도 랜덤 의상 Def 및 외형 선택 코드는 로드됩니다. 다만 의류 프리셋 관리 탭 통합에는 Lilly-Clothes와 Lilly Framework가 필요합니다.
+랜덤 텍스처 풀 관리 탭은 Lilly-Clothes의 **의류 프리셋 관리** 창에 추가됩니다. Lilly Framework의 Custom Settings Tab API를 사용하며 Framework 자체는 수정하지 않습니다.
 
 ## 기존 데이터 호환
 
