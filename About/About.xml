@@ -35,14 +35,14 @@ Lilly Random Apparel은 RimWorld 1.7용 랜덤 의상 외형 모드입니다. �
 
 텍스처 풀 관리 UI는 Lilly-Clothes의 의류 프리셋 관리 창에 별도 탭으로 연결됩니다. 해당 탭 상단에서 체형 드롭다운과 네 방향 버튼을 한 줄로 선택할 수 있고, 아래 의류 타일 전체가 선택 조건에 맞게 갱신됩니다. 모드별 필터와 검색, 표시 항목 전체 추가 및 제외를 지원합니다.
 
-Lilly-Clothes가 설치되지 않은 경우에도 랜덤 의상 Def와 외형 선택 로직은 별도로 로드됩니다. 풀 관리 탭 통합에는 Lilly-Clothes와 Lilly Framework가 필요합니다.
+Lilly-Clothes와 Lilly Framework는 필수 의존성입니다. Lilly-Clothes의 공통 의류 Def 계층을 상속해 기존 전용 재봉 작업대와 제작 구성을 유지하고, 텍스처 풀 관리 탭은 의류 프리셋 관리 창에 통합합니다.
 
 [English]
 Lilly Random Apparel is a random apparel appearance mod for RimWorld 1.7. It borrows only worn textures from source apparel Defs. Stats, materials, and crafting settings are not copied. The chosen source DefName is stored on each created apparel item, so its appearance does not reroll during rendering or after loading a save.
 
 The texture-pool manager is integrated as a separate tab in the Lilly-Clothes Apparel Preset Manager. A body-type dropdown and four direction buttons share one row at the top, and the apparel tile grid updates to match the selected preview options. The tab supports mod filtering, search, and adding or removing all visible apparel.
 
-The random apparel Def and appearance-selection logic can load without Lilly-Clothes. The preset-manager tab integration requires Lilly-Clothes and Lilly Framework.
+Lilly-Clothes and Lilly Framework are required dependencies. The random apparel Def inherits the shared Lilly-Clothes apparel base to preserve the dedicated tailoring bench and original crafting setup, and the texture-pool manager is integrated into the apparel preset window.
 
 [저작권 및 라이선스]
 저작권자: Copyright (C) 2026 Lilly
