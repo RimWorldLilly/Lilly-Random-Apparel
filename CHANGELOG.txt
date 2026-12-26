@@ -1,0 +1,6 @@
+v0.1.0
+- [New] Separated random apparel Def, per-item source appearance component, and worn graphic patch into a standalone mod.
+- [UI] Added a random texture pool tab to the Lilly-Clothes Apparel Preset Manager.
+- [UI] Placed the body-type dropdown and four direction preview buttons on one top row.
+- [UI] Added mod-grouped apparel tiles, search, and add/remove all visible actions.
+- [Save/Migration] Preserved legacy texture-pool settings and per-item appearance data.
