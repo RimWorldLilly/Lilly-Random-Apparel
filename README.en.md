@@ -15,7 +15,7 @@ A random apparel appearance mod for RimWorld 1.7.
 
 The random texture pool manager is added as a tab to the **Apparel Preset Manager** from Lilly-Clothes. It uses Lilly Framework's Custom Settings Tab API and does not modify the Framework itself.
 
-The random apparel Def and appearance-selection logic can load without Lilly-Clothes. The preset-manager tab integration requires Lilly-Clothes and Lilly Framework.
+The mod requires Lilly-Clothes and Lilly Framework. The random apparel Def inherits Lilly-Clothes' apparel base so the original dedicated tailoring bench, recipe users, layers, storage categories, and body coverage remain unchanged.
 
 ## Existing data compatibility
 
