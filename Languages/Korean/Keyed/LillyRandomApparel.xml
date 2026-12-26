@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyRandomApparel_SettingsCategory>랜덤 의류</LillyRandomApparel_SettingsCategory>
+  <LillyRandomApparel_SettingsHint>텍스처 풀은 Lilly-Clothes의 의류 프리셋 관리 창에 추가된 '랜덤 의상 텍스처' 탭에서 관리합니다.</LillyRandomApparel_SettingsHint>
+  <LillyRandomApparel_TabTitle>랜덤 의상 텍스처</LillyRandomApparel_TabTitle>
+  <LillyRandomApparel_BodyType>체형</LillyRandomApparel_BodyType>
+  <LillyRandomApparel_Direction>방향</LillyRandomApparel_Direction>
+  <LillyRandomApparel_North>북쪽</LillyRandomApparel_North>
+  <LillyRandomApparel_East>동쪽</LillyRandomApparel_East>
+  <LillyRandomApparel_South>남쪽</LillyRandomApparel_South>
+  <LillyRandomApparel_West>서쪽</LillyRandomApparel_West>
+  <LillyRandomApparel_ModSearch>모드 검색</LillyRandomApparel_ModSearch>
+  <LillyRandomApparel_SearchLabel>검색 :</LillyRandomApparel_SearchLabel>
+  <LillyRandomApparel_AllMods>모든 모드</LillyRandomApparel_AllMods>
+  <LillyRandomApparel_PoolCount>랜덤 풀 {0}개 / 현재 표시 {1}개</LillyRandomApparel_PoolCount>
+  <LillyRandomApparel_PoolEnabled>랜덤 풀에 포함됨 · 클릭하여 제외</LillyRandomApparel_PoolEnabled>
+  <LillyRandomApparel_PoolDisabled>랜덤 풀에 없음 · 클릭하여 추가</LillyRandomApparel_PoolDisabled>
+  <LillyRandomApparel_AddVisible>표시 항목 전체 추가</LillyRandomApparel_AddVisible>
+  <LillyRandomApparel_RemoveVisible>표시 항목 전체 제외</LillyRandomApparel_RemoveVisible>
+  <LillyRandomApparel_NoApparel>선택한 모드에 표시할 수 있는 의상이 없습니다.</LillyRandomApparel_NoApparel>
+  <LillyRandomApparel_SettingsUnavailable>랜덤 의류 설정을 불러오지 못했습니다.</LillyRandomApparel_SettingsUnavailable>
+</LanguageData>

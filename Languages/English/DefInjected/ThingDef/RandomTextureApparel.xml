@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyClothes_RandomTextureApparel.label>random texture apparel</LillyClothes_RandomTextureApparel.label>
+  <LillyClothes_RandomTextureApparel.description>Decorative apparel that stores the selected source apparel appearance on each item when created. Source stats and crafting settings are not copied.</LillyClothes_RandomTextureApparel.description>
+</LanguageData>
