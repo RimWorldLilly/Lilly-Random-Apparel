@@ -281,7 +281,7 @@ public static class RandomApparelSettingsTabProvider
                     : "LillyRandomApparel_PoolDisabled".Translate();
                 Rect statusRect = new Rect(tile.x + 4f, tile.y + 118f,
                     tile.width - 8f, 20f);
-                Widgets.Label(statusRect, Text.ClampTextWithEllipsis(status));
+                Widgets.Label(statusRect, Text.ClampTextWithEllipsis(statusRect, status));
                 Text.Anchor = previousAnchor;
                 Text.WordWrap = previousWordWrap;
 
