@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelMakeableBase">
+    <defName>LillyClothes_RandomTextureApparel</defName>
+    <label>random texture apparel</label>
+    <description>Decorative apparel whose appearance is selected from the random texture pool. Its appearance is fixed when the item is created.</description>
+    <useHitPoints>true</useHitPoints>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <statBases>
+      <Beauty>0</Beauty>
+      <MaxHitPoints>100</MaxHitPoints>
+      <WorkToMake>1000</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <graphicData>
+      <texPath>Apparel/Lilly/RandomTextureApparel</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(1,1)</drawSize>
+      <color>(1,1,1,1)</color>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Apparel/Lilly/RandomTextureApparel</wornGraphicPath>
+      <bodyPartGroups>
+        <li>FullHead</li>
+        <li>Neck</li>
+        <li>Torso</li>
+        <li>Shoulders</li>
+        <li>Arms</li>
+        <li>Hands</li>
+        <li>Waist</li>
+        <li>Legs</li>
+        <li>Feet</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Shell</li>
+      </layers>
+    </apparel>
+    <comps>
+      <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
+    </comps>
+  </ThingDef>
+</Defs>

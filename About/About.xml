@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ModMetaData>
+  <name>Lilly Random Apparel</name>
+  <author>Lilly</author>
+  <packageId>Lilly.RandomApparel</packageId>
+  <url>https://github.com/RimWorldLilly/Lilly-Random-Apparel</url>
+  <modIconPath>Lilly_64</modIconPath>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>Lilly.Framework</packageId>
+      <displayName>Lilly Framework</displayName>
+      <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
+    </li>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>Lilly.Framework</li>
+    <li>Lilly.Clothes</li>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <description><![CDATA[
+[한국어]
+Lilly Random Apparel은 RimWorld 1.7용 랜덤 의상 외형 모드입니다. 원본 의류 Def의 착용 텍스처만 가져오며 스탯, 재료, 제작 설정은 복사하지 않습니다. 선택된 원본 DefName은 생성된 각 의상 아이템에 저장되므로 렌더링이나 세이브 재로드 과정에서 외형이 다시 무작위로 변경되지 않습니다.
+
+텍스처 풀 관리 UI는 Lilly-Clothes의 의류 프리셋 관리 창에 별도 탭으로 연결됩니다. 해당 탭 상단에서 체형 드롭다운과 네 방향 버튼을 한 줄로 선택할 수 있고, 아래 의류 타일 전체가 선택 조건에 맞게 갱신됩니다. 모드별 필터와 검색, 표시 항목 전체 추가 및 제외를 지원합니다.
+
+Lilly-Clothes가 설치되지 않은 경우에도 랜덤 의상 Def와 외형 선택 로직은 별도로 로드됩니다. 풀 관리 탭 통합에는 Lilly-Clothes와 Lilly Framework가 필요합니다.
+
+[English]
+Lilly Random Apparel is a random apparel appearance mod for RimWorld 1.7. It borrows only worn textures from source apparel Defs. Stats, materials, and crafting settings are not copied. The chosen source DefName is stored on each created apparel item, so its appearance does not reroll during rendering or after loading a save.
+
+The texture-pool manager is integrated as a separate tab in the Lilly-Clothes Apparel Preset Manager. A body-type dropdown and four direction buttons share one row at the top, and the apparel tile grid updates to match the selected preview options. The tab supports mod filtering, search, and adding or removing all visible apparel.
+
+The random apparel Def and appearance-selection logic can load without Lilly-Clothes. The preset-manager tab integration requires Lilly-Clothes and Lilly Framework.
+
+[저작권 및 라이선스]
+저작권자: Copyright (C) 2026 Lilly
+라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
+라이선스 전문: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blob/main/LICENSE
+
+[Copyright and License]
+Copyright holder: Copyright (C) 2026 Lilly
+License: GNU General Public License v3.0 only (GPL-3.0-only)
+Full license text: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blob/main/LICENSE
+
+More details:
+한국어 설명서: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blob/main/README.ko.md
+English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blob/main/README.en.md
+
+Source code:
+https://github.com/RimWorldLilly/Lilly-Random-Apparel
+]]></description>
+  <modVersion IgnoreIfNoMatchingField="True">0.1.0</modVersion>
+</ModMetaData>
