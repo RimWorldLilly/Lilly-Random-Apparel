@@ -1,3 +1,6 @@
+v0.3.53
+- [수정/빌드] 기존 의상 재추첨 처리의 Apparel 타입 참조에 RimWorld 네임스페이스를 추가해 컴파일 오류 수정.
+
 v0.3.52
 - [수정/착용 텍스처] RimWorld 1.7의 PawnRenderNode_Apparel.GraphicsFor를 직접 패치해 폰 착용 의상에 아이템별 원본의 네 방향 텍스처를 적용.
 - [수정/기존 의상 갱신] 분리 전 ApparelGraphicRecordGetter Prefix 동작을 복원하고, 재추첨한 의상을 착용한 폰의 ApparelChanged 알림으로 렌더 트리와 아틀라스 캐시를 무효화.
