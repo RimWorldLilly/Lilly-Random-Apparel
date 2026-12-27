@@ -45,6 +45,12 @@ Existing standalone stat settings are migrated once into the default preset. Ena
 
 Each random apparel item stores its source apparel DefName. The pawn render node's four directional worn textures and ground/inventory icons use that same saved source. The existing-apparel re-roll command also invalidates the render cache of pawns wearing changed items. Editing the texture pool alone does not change existing selections.
 
+## Render diagnostic logs
+
+At startup, `[Lilly Random Apparel][TextureTrace] PATCH_TARGET` entries report whether the RimWorld 1.7 render-node methods are patched and list other Harmony owners on the same methods. When a random apparel render cache is rebuilt, `WORN_RENDER APPLIED` records the returned texture path, while `RENDER_CACHE MATCH` confirms the path retained by the PawnRenderNode. `RENDER_CACHE MISMATCH` warns that the cached path differs from the selected source. Ground and inventory icon updates are tracked separately through `ITEM_GRAPHIC`. These messages are emitted when graphics are generated or the render cache is rebuilt, not on every frame.
+
+When `Lilly-Apparel-Layer-Manager` applies layer ordering, it refreshes worn-apparel sorting and the pawn render tree. Random Apparel now uses a last-priority render-node Postfix so the per-item saved source remains the final worn graphic after that refresh.
+
 ## Lilly-Clothes integration
 
 When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally show a Random Apparel Texture tab. This shares only the texture-pool UI. Random apparel Defs, stats, crafting settings, workbench, and presets remain owned by this mod.

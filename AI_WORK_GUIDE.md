@@ -63,6 +63,9 @@
 - The Mod Options re-roll command uses the active preset's compatible texture pool and scans all currently loaded maps recursively with ThingOwnerUtility, including pawn apparel/inventory and nested storage containers. It does not change the pool or items on unloaded world locations.
 - Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
 - For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution.
+- Patch RimWorld 1.7 PawnRenderNode_Apparel.GraphicsFor with a last-priority Postfix, not a Prefix. A competing Prefix may skip the original iterator, and another Postfix may replace its result. The saved per-item source must be assigned after those patches.
+- Trace PawnRenderNode.EnsureInitialized only when its private initialized flag is false or RecacheRequested is true. Do not log cache diagnostics on every draw request; compare the final node Graphics paths with the selected source's expected worn path.
+- At startup report Harmony registration and external patch owners for GraphicsFor, EnsureInitialized, ApparelGraphicRecordGetter.TryGetGraphicApparel, and Thing.Graphic. Use the [TextureTrace] marker to distinguish registration, generated worn graphics, retained render-cache paths, and item icons.
 - For ground/inventory item graphics use sourceDef.graphicData.texPath, falling back to source apparel wornGraphicPath.
 - Do not mutate the shared random apparel ThingDef graphics per item.
 

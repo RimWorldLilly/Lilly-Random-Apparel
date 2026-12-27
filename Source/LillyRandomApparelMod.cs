@@ -26,6 +26,7 @@ public sealed class LillyRandomApparelMod : Mod
         frameworkSettingsHost = new RandomApparelFrameworkSettingsHost(this);
 
         new Harmony(PackageId).PatchAll(Assembly.GetExecutingAssembly());
+        RandomTextureRenderTrace.LogPatchStatus();
         LongEventHandler.ExecuteWhenFinished(InitializeSettings);
     }
 
