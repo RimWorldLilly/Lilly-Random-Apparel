@@ -61,11 +61,11 @@ public static class RandomApparelSettingsTabProvider
         BodyTypeDef bodyType = GetSelectedBodyType();
         Rect bodyButton = new Rect(x, rect.y, bodyButtonWidth, rect.height);
         if (Widgets.ButtonText(bodyButton,
-            (bodyType?.LabelCap.ToString() ?? "Thin") + "  ▼"))
+            GetBodyTypeLabel(bodyType) + "  ▼"))
         {
             List<FloatMenuOption> options = DefDatabase<BodyTypeDef>.AllDefsListForReading
-                .OrderBy(def => def.LabelCap.ToString(), StringComparer.OrdinalIgnoreCase)
-                .Select(def => new FloatMenuOption(def.LabelCap.ToString(),
+                .OrderBy(GetBodyTypeLabel, StringComparer.OrdinalIgnoreCase)
+                .Select(def => new FloatMenuOption(GetBodyTypeLabel(def),
                     () => selectedBodyTypeName = def.defName))
                 .ToList();
             Find.WindowStack.Add(new FloatMenu(options));
@@ -97,6 +97,21 @@ public static class RandomApparelSettingsTabProvider
             if (Widgets.ButtonText(button, labels[i]))
                 previewDirection = directions[i];
         }
+    }
+
+    private static string GetBodyTypeLabel(BodyTypeDef bodyType)
+    {
+        if (bodyType == null)
+            return "Thin";
+
+        string label = bodyType.LabelCap.ToString();
+        if (string.IsNullOrWhiteSpace(label)
+            || string.Equals(label, "Miss label", StringComparison.OrdinalIgnoreCase))
+        {
+            label = bodyType.defName;
+        }
+
+        return string.IsNullOrWhiteSpace(label) ? "Thin" : label;
     }
 
     private static BodyTypeDef GetSelectedBodyType()
