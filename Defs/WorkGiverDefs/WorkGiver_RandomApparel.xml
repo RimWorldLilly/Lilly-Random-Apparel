@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorkGiverDef>
+    <defName>DoBillsLillyRandomApparel</defName>
+    <label>sew random apparel</label>
+    <giverClass>WorkGiver_DoBill</giverClass>
+    <workType>Tailoring</workType>
+    <priorityInType>100</priorityInType>
+    <fixedBillGiverDefs>
+      <li>LillyRandomApparel_TailoringBench</li>
+    </fixedBillGiverDefs>
+    <verb>sew</verb>
+    <gerund>sewing</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+</Defs>

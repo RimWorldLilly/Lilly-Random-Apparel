@@ -63,6 +63,24 @@ public class RandomTextureComp : ThingComp
             selectedSourceDefName = available.RandomElement().defName;
     }
 
+    public bool TrySelectNewSource(List<ThingDef> candidates)
+    {
+        if (candidates == null || candidates.Count == 0)
+            return false;
+
+        List<ThingDef> alternatives = candidates
+            .Where(def => IsCompatibleSource(def)
+                && !string.Equals(def.defName, selectedSourceDefName,
+                    System.StringComparison.Ordinal))
+            .ToList();
+        if (alternatives.Count == 0)
+            return false;
+
+        selectedSourceDefName = alternatives.RandomElement().defName;
+        legacySelectedPath = null;
+        return true;
+    }
+
     public static bool IsCompatibleSource(ThingDef def)
     {
         return def?.apparel != null

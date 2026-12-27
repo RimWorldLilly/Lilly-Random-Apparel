@@ -17,7 +17,7 @@ Open **Apparel settings and presets** from this mod's Mod Options, then select t
 
 The selection-state filter can show All, Selected, or Not selected apparel. Add/remove-all-visible actions affect only the current results after search, worn-layer, and selection-state filters. Tile clicks and bulk changes modify the active preset's temporary working list. **Apply** writes the list to that preset. **Cancel** or closing the Equipment Settings window discards pending edits. The layer filter supports multiple selections; when one or more layers are selected, only apparel using at least one selected layer appears in the center grid.
 
-Body type and direction are preview-only. Existing items retain their saved source apparel selection.
+Body type and direction are preview-only. Changing a texture pool does not automatically alter existing items. To re-roll existing items, use **Change textures of existing random apparel** in Mod Options. After confirmation, the active preset's pool is used for random apparel on all currently loaded maps, including apparel worn or carried by pawns and apparel stored in containers. Items remain unchanged when no different compatible source is available.
 
 ## Common apparel settings and presets
 
@@ -43,7 +43,7 @@ Existing standalone stat settings are migrated once into the default preset. Ena
 
 ## Texture rendering
 
-Each random apparel item stores the source apparel DefName chosen when it is created. The same source selection is used for the actual worn graphic and for ground and inventory icons. Existing items keep their saved source selection even after the random pool changes.
+Each random apparel item stores the source apparel DefName chosen when it is created. The same source selection is used for worn graphics and ground and inventory icons. Existing items keep their saved selection when the pool changes; they are re-rolled from the active preset only when the Mod Options command is used.
 
 ## Lilly-Clothes integration
 

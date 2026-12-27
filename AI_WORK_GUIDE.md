@@ -34,6 +34,7 @@
 - Own the abstract apparel base and dedicated LillyRandomApparel_TailoringBench Def.
 - Keep the workbench manual, unpowered, 1x1, bill-enabled, and linkable to Tool Cabinets.
 - The host implements IEquipmentSettingsWorktableProvider and explicitly supplies LillyRandomApparel_TailoringBench to the Framework Recipe Worktables selector.
+- Register a dedicated WorkGiverDef for the tailoring bench: use WorkGiver_DoBill, set workType to Tailoring, and include LillyRandomApparel_TailoringBench in fixedBillGiverDefs. recipeMaker.recipeUsers alone does not register the pawn's work type or make the bench discoverable to the bill WorkGiver.
 - The Framework Recipe Worktables tab controls recipeMaker.recipeUsers for this mod's apparel Def.
 - Do not add global or per-workbench BillStack registration/removal buttons or gizmos.
 - Framework worktable selection changes valid recipe users and implied recipes only; it must not bulk-mutate existing BillStacks.
@@ -58,7 +59,8 @@
 ## Random texture rendering
 
 - RandomTextureComp stores one source apparel DefName per created item.
-- Keep the source Def selection fixed for that item after creation and after save/load.
+- Keep the source Def selection fixed for that item after creation and after save/load unless the user explicitly invokes the existing-apparel texture re-roll command.
+- The Mod Options re-roll command uses the active preset's compatible texture pool and scans all currently loaded maps recursively with ThingOwnerUtility, including pawn apparel/inventory and nested storage containers. It does not change the pool or items on unloaded world locations.
 - Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
 - Override the final ApparelGraphicRecordGetter result with a Last-priority postfix using positional Harmony arguments (__0, __1, __2). This ensures the per-item source record is written after other postfixes.
 - For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution.

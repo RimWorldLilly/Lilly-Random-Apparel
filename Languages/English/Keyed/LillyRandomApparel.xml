@@ -34,4 +34,11 @@
   <LillyRandomApparel_RemoveVisible>Remove all visible</LillyRandomApparel_RemoveVisible>
   <LillyRandomApparel_NoApparel>No compatible apparel is available in the selected mod.</LillyRandomApparel_NoApparel>
   <LillyRandomApparel_SettingsUnavailable>Random apparel settings are unavailable.</LillyRandomApparel_SettingsUnavailable>
+  <LillyRandomApparel_RerollExistingApparel>Change textures of existing random apparel</LillyRandomApparel_RerollExistingApparel>
+  <LillyRandomApparel_RerollRequiresLoadedGame>A saved game must be loaded before existing apparel textures can be changed.</LillyRandomApparel_RerollRequiresLoadedGame>
+  <LillyRandomApparel_NoExistingApparel>No random apparel items to change were found on the currently loaded maps.</LillyRandomApparel_NoExistingApparel>
+  <LillyRandomApparel_NoAvailableTextureSources>The active preset has no compatible texture sources.</LillyRandomApparel_NoAvailableTextureSources>
+  <LillyRandomApparel_RerollTitle>Change Existing Random Apparel Textures</LillyRandomApparel_RerollTitle>
+  <LillyRandomApparel_RerollConfirmation>Re-select textures for {0} random apparel items on all currently loaded maps using the active preset's texture pool. This includes apparel worn or carried by pawns and apparel stored in containers. Existing selections cannot be restored. Continue?</LillyRandomApparel_RerollConfirmation>
+  <LillyRandomApparel_RerollResult>Changed textures for {0} existing random apparel items. {1} items kept their current texture because no different source was available.</LillyRandomApparel_RerollResult>
 </LanguageData>

@@ -43,8 +43,53 @@ public sealed class LillyRandomApparelMod : Mod
         if (Widgets.ButtonText(settingsRect, "LillyRandomApparel_OpenEquipmentSettings".Translate()))
             Find.WindowStack.Add(new EquipmentSettingsWindow(frameworkSettingsHost));
 
-        Widgets.Label(new UnityEngine.Rect(inRect.x, inRect.y + 46f, inRect.width, 42f),
+        UnityEngine.Rect rerollRect = new(
+            inRect.x, inRect.y + 44f, inRect.width, buttonHeight);
+        if (Widgets.ButtonText(rerollRect, "LillyRandomApparel_RerollExistingApparel".Translate()))
+            ShowRerollExistingApparelConfirmation();
+
+        Widgets.Label(new UnityEngine.Rect(inRect.x, inRect.y + 88f, inRect.width, 42f),
             "LillyRandomApparel_SettingsHint".Translate());
+    }
+
+    private static void ShowRerollExistingApparelConfirmation()
+    {
+        if (Current.ProgramState != ProgramState.Playing)
+        {
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                "LillyRandomApparel_RerollRequiresLoadedGame".Translate()));
+            return;
+        }
+
+        int existingCount = RandomApparelTextureUpdater.CountExistingApparel();
+        if (existingCount == 0)
+        {
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                "LillyRandomApparel_NoExistingApparel".Translate()));
+            return;
+        }
+
+        if (RandomApparelTextureUpdater.GetAvailableSourceCount() == 0)
+        {
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                "LillyRandomApparel_NoAvailableTextureSources".Translate()));
+            return;
+        }
+
+        Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+            "LillyRandomApparel_RerollConfirmation".Translate(existingCount),
+            () =>
+            {
+                int changed = RandomApparelTextureUpdater.RerollExistingApparel(out int processed);
+                int unchanged = Math.Max(0, processed - changed);
+                Messages.Message(
+                    "LillyRandomApparel_RerollResult".Translate(changed, unchanged),
+                    changed > 0
+                        ? RimWorld.MessageTypeDefOf.PositiveEvent
+                        : RimWorld.MessageTypeDefOf.NeutralEvent);
+            },
+            destructive: true,
+            title: "LillyRandomApparel_RerollTitle".Translate()));
     }
 
     private void InitializeSettings()
