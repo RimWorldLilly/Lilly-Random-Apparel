@@ -1,6 +1,7 @@
-v0.1.0
-- [New] Separated random apparel Def, per-item source appearance component, and worn graphic patch into a standalone mod.
-- [UI] Added a random texture pool tab to the Lilly-Clothes Apparel Preset Manager.
-- [UI] Placed the body-type dropdown and four direction preview buttons on one top row.
-- [UI] Added mod-grouped apparel tiles, search, and add/remove all visible actions.
-- [Save/Migration] Preserved legacy texture-pool settings and per-item appearance data.
+v0.2.0
+- [Independence] Removed required dependency on Lilly-Clothes and Lilly Framework.
+- [Defs] Added independent apparel base, apparel layer, storage category, and dedicated tailoring workbench.
+- [Stats] Added independent Stat Base, Equipped Factor, and Equipped Offset settings.
+- [Crafting] Added recipe and Bill registration/removal for the owned workbench.
+- [UI] Added standalone texture-pool and stat-settings windows in Mod Options.
+- [Integration] Lilly-Clothes preset tab remains optional and shares only the texture-pool UI.

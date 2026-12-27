@@ -8,41 +8,31 @@
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
-      <packageId>Lilly.Clothes</packageId>
-      <displayName>Lilly-Clothes</displayName>
-      <downloadUrl>https://github.com/RimWorldLilly/Lilly-Clothes</downloadUrl>
-    </li>
-    <li>
-      <packageId>Lilly.Framework</packageId>
-      <displayName>Lilly Framework</displayName>
-      <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
-    </li>
-    <li>
       <packageId>brrainz.harmony</packageId>
       <displayName>Harmony</displayName>
       <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
       <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
     </li>
   </modDependencies>
-  <loadAfter>
-    <li>Lilly.Framework</li>
-    <li>Lilly.Clothes</li>
-    <li>brrainz.harmony</li>
-  </loadAfter>
+  <loadAfter><li>brrainz.harmony</li></loadAfter>
   <description><![CDATA[
 [한국어]
-Lilly Random Apparel은 RimWorld 1.7용 랜덤 의상 외형 모드입니다. 원본 의류 Def의 착용 텍스처만 가져오며 스탯, 재료, 제작 설정은 복사하지 않습니다. 선택된 원본 DefName은 생성된 각 의상 아이템에 저장되므로 렌더링이나 세이브 재로드 과정에서 외형이 다시 무작위로 변경되지 않습니다.
+Lilly Random Apparel은 RimWorld 1.7용 독립 랜덤 의류 모드입니다. 랜덤 텍스처 풀, 의상 스탯, 의류 Def, 전용 레이어, 저장고 카테고리, 전용 재봉 작업대와 제작 레시피를 자체적으로 보유하고 관리합니다. Lilly-Clothes와 Lilly Framework는 필수 의존성이 아닙니다.
 
-텍스처 풀 관리 UI는 Lilly-Clothes의 의류 프리셋 관리 창에 별도 탭으로 연결됩니다. 해당 탭 상단에서 체형 드롭다운과 네 방향 버튼을 한 줄로 선택할 수 있고, 아래 의류 타일 전체가 선택 조건에 맞게 갱신됩니다. 모드별 필터와 검색, 표시 항목 전체 추가 및 제외를 지원합니다.
+랜덤 텍스처 관리창은 이 모드의 Mod Options에서 직접 열 수 있습니다. 상단 한 줄에서 체형 드롭다운과 네 방향 버튼을 선택하면 아래 의류 타일 전체가 갱신됩니다. 모드 필터, 검색, 표시 항목 전체 추가 및 제외를 지원합니다.
 
-Lilly-Clothes와 Lilly Framework는 필수 의존성입니다. Lilly-Clothes의 공통 의류 Def 계층을 상속해 기존 전용 재봉 작업대와 제작 구성을 유지하고, 텍스처 풀 관리 탭은 의류 프리셋 관리 창에 통합합니다.
+랜덤 의상의 기본 스탯, 착용 배율, 착용 오프셋은 별도 스탯 설정창에서 관리합니다. 이 설정은 랜덤 의상 Def에만 적용되며 다른 모드의 의상이나 스탯 설정을 변경하지 않습니다.
+
+Lilly-Clothes와 함께 설치하면 Lilly-Clothes 의류 프리셋 관리 창에도 텍스처 풀 탭이 선택적으로 표시됩니다. 이 통합은 편의 기능이며 랜덤 의류 스탯이나 제작 시스템을 Lilly-Clothes에 위임하지 않습니다.
 
 [English]
-Lilly Random Apparel is a random apparel appearance mod for RimWorld 1.7. It borrows only worn textures from source apparel Defs. Stats, materials, and crafting settings are not copied. The chosen source DefName is stored on each created apparel item, so its appearance does not reroll during rendering or after loading a save.
+Lilly Random Apparel is a standalone random apparel mod for RimWorld 1.7. It owns and manages its random texture pool, apparel stats, apparel Defs, apparel layer, storage category, dedicated tailoring bench, and crafting recipes. Lilly-Clothes and Lilly Framework are not required dependencies.
 
-The texture-pool manager is integrated as a separate tab in the Lilly-Clothes Apparel Preset Manager. A body-type dropdown and four direction buttons share one row at the top, and the apparel tile grid updates to match the selected preview options. The tab supports mod filtering, search, and adding or removing all visible apparel.
+The random texture manager can be opened directly from this mod's Mod Options. A body-type dropdown and four direction buttons share one row at the top; changing either option refreshes the full apparel tile grid. The manager supports mod filtering, search, and add/remove all visible actions.
 
-Lilly-Clothes and Lilly Framework are required dependencies. The random apparel Def inherits the shared Lilly-Clothes apparel base to preserve the dedicated tailoring bench and original crafting setup, and the texture-pool manager is integrated into the apparel preset window.
+The random apparel's stat bases, equipped factors, and equipped offsets are managed in a separate stat settings window. These settings apply only to this mod's random apparel Def and do not alter apparel or stat settings owned by other mods.
+
+When Lilly-Clothes is also installed, the texture-pool manager is optionally exposed as a tab in its Apparel Preset Manager. This is a convenience integration only; random apparel stats and crafting remain owned by this mod.
 
 [저작권 및 라이선스]
 저작권자: Copyright (C) 2026 Lilly
@@ -61,5 +51,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.1.0</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.2.0</modVersion>
 </ModMetaData>
