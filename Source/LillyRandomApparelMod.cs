@@ -91,6 +91,7 @@ public sealed class LillyRandomApparelMod : Mod
 
         bool texturePoolMigrated = Settings.MigrateLegacyTexturePoolToDefaultPreset();
         bool statsMigrated = MigrateLegacyStatSettings();
+        bool worktablesMigrated = Settings.MigrateLegacyRecipeWorkbenchReferences();
         Settings.EnsureDefaults();
         frameworkSettingsHost.PresetLibrary.EnsureDefaults();
 
@@ -98,7 +99,7 @@ public sealed class LillyRandomApparelMod : Mod
         frameworkSettingsHost.ApplyTargets(frameworkSettingsHost.GetTargets().ToList());
         RandomApparelRecipeManager.RefreshRecipes();
 
-        if (changed || texturePoolMigrated || statsMigrated)
+        if (changed || texturePoolMigrated || statsMigrated || worktablesMigrated)
             WriteSettings();
     }
 

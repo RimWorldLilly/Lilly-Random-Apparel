@@ -6,6 +6,7 @@
 - PackageId: Lilly.RandomApparel.
 - Required dependencies: Lilly.Framework and Harmony 3.0. Framework is required at runtime and compile time.
 - This mod owns the random apparel ThingDef, abstract apparel base, apparel layer, storage category, dedicated tailoring bench, per-preset random source pools, per-item appearance data, and its own Framework preset library.
+- InitializeSettings performs a one-time preset migration from the former shared Lilly-Clothes_TailoringBench reference to LillyRandomApparel_TailoringBench. It changes only that old name and preserves other selected worktables.
 - Optional Lilly-Clothes integration is texture-pool UI only. Lilly-Clothes may wrap RandomApparelSettingsTabProvider.DrawPanel(Rect) through its own Framework custom-tab API.
 - Never use the Lilly-Clothes preset library for this mod's own settings.
 

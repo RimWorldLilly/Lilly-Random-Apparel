@@ -7,6 +7,7 @@ A random apparel mod for RimWorld 1.7. Lilly Framework is a required dependency.
 - Owns its random apparel Def and abstract apparel base.
 - Owns a dedicated apparel layer, storage category, and manual unpowered tailoring bench.
 - Owns per-preset random texture pools and per-item source appearance selection.
+- On first launch after the split, migrates the former shared Lilly-Clothes tailoring-bench reference to the dedicated Random-Apparel bench in every preset while preserving other user-selected worktables.
 - Uses Lilly Framework's common equipment settings and preset system for stats and recipe worktables.
 - Lilly-Clothes is optional and is used only for its convenience texture-manager tab integration.
 

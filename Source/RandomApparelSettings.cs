@@ -87,6 +87,7 @@ public sealed class RandomApparelSettings : ModSettings
 
     public EquipmentPresetLibrary FrameworkPresetLibrary = new();
     public bool FrameworkPresetMigrationCompleted;
+    public bool FrameworkRecipeWorkbenchMigrationCompleted;
 
     public override void ExposeData()
     {
@@ -102,6 +103,8 @@ public sealed class RandomApparelSettings : ModSettings
         Scribe_Deep.Look(ref FrameworkPresetLibrary, "frameworkPresetLibrary");
         Scribe_Values.Look(ref FrameworkPresetMigrationCompleted,
             "frameworkPresetMigrationCompleted", false);
+        Scribe_Values.Look(ref FrameworkRecipeWorkbenchMigrationCompleted,
+            "frameworkRecipeWorkbenchMigrationCompleted", false);
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             EnsureDefaults();
@@ -157,6 +160,50 @@ public sealed class RandomApparelSettings : ModSettings
         }
 
         TexturePoolPresetMigrationCompleted = true;
+        return true;
+    }
+
+    /// <summary>
+    /// The random apparel bench replaced the old shared Lilly-Clothes bench when the
+    /// apparel feature was split into its own mod. Remap that legacy preset reference.
+    /// Other user-selected worktables are preserved.
+    /// </summary>
+    public bool MigrateLegacyRecipeWorkbenchReferences()
+    {
+        if (FrameworkRecipeWorkbenchMigrationCompleted)
+            return false;
+
+        FrameworkPresetLibrary ??= new EquipmentPresetLibrary();
+        FrameworkPresetLibrary.EnsureDefaults();
+        const string oldWorkbench = "LillyClothes_TailoringBench";
+        const string newWorkbench = "LillyRandomApparel_TailoringBench";
+        bool changed = false;
+
+        foreach (EquipmentPresetDefinition preset in FrameworkPresetLibrary.Presets
+            ?? new List<EquipmentPresetDefinition>())
+        {
+            EquipmentSettingsProfile profile = preset?.Profile;
+            if (profile == null)
+                continue;
+
+            profile.EnsureDefaults();
+            List<string> names = profile.RecipeUserDefNames;
+            for (int i = 0; i < names.Count; i++)
+            {
+                if (!string.Equals(names[i], oldWorkbench, StringComparison.Ordinal))
+                    continue;
+
+                names[i] = newWorkbench;
+                changed = true;
+            }
+
+            var unique = new HashSet<string>(StringComparer.Ordinal);
+            int removed = names.RemoveAll(name =>
+                string.IsNullOrWhiteSpace(name) || !unique.Add(name));
+            changed |= removed > 0;
+        }
+
+        FrameworkRecipeWorkbenchMigrationCompleted = true;
         return true;
     }
 
