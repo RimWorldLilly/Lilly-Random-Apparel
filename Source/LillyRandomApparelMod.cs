@@ -32,17 +32,13 @@ public sealed class LillyRandomApparelMod : Mod
     public override string SettingsCategory() =>
         "LillyRandomApparel_SettingsCategory".Translate();
 
+    internal static List<string> GetActiveTexturePoolDefNames() =>
+        Settings?.GetActiveTexturePoolPreset()?.SourceDefNames;
+
     public override void DoSettingsWindowContents(UnityEngine.Rect inRect)
     {
-        const float gap = 8f;
         const float buttonHeight = 38f;
-        float halfWidth = (inRect.width - gap) * 0.5f;
-
-        UnityEngine.Rect poolRect = new(inRect.x, inRect.y, halfWidth, buttonHeight);
-        UnityEngine.Rect settingsRect = new(poolRect.xMax + gap, inRect.y, halfWidth, buttonHeight);
-
-        if (Widgets.ButtonText(poolRect, "LillyRandomApparel_OpenTexturePool".Translate()))
-            Find.WindowStack.Add(new RandomApparelTexturePoolWindow());
+        UnityEngine.Rect settingsRect = new(inRect.x, inRect.y, inRect.width, buttonHeight);
 
         if (Widgets.ButtonText(settingsRect, "LillyRandomApparel_OpenEquipmentSettings".Translate()))
             Find.WindowStack.Add(new EquipmentSettingsWindow(frameworkSettingsHost));
@@ -93,6 +89,7 @@ public sealed class LillyRandomApparelMod : Mod
             }
         }
 
+        bool texturePoolMigrated = Settings.MigrateLegacyTexturePoolToDefaultPreset();
         bool statsMigrated = MigrateLegacyStatSettings();
         Settings.EnsureDefaults();
         frameworkSettingsHost.PresetLibrary.EnsureDefaults();
@@ -101,7 +98,7 @@ public sealed class LillyRandomApparelMod : Mod
         frameworkSettingsHost.ApplyTargets(frameworkSettingsHost.GetTargets().ToList());
         RandomApparelRecipeManager.RefreshRecipes();
 
-        if (changed || statsMigrated)
+        if (changed || texturePoolMigrated || statsMigrated)
             WriteSettings();
     }
 

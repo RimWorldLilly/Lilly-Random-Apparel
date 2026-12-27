@@ -52,7 +52,7 @@ public class RandomTextureComp : ThingComp
             }
         }
 
-        List<string> configuredNames = LillyRandomApparelMod.Settings?.SourceDefNames;
+        List<string> configuredNames = LillyRandomApparelMod.GetActiveTexturePoolDefNames();
         if (configuredNames == null || configuredNames.Count == 0)
             return;
         List<ThingDef> available = configuredNames

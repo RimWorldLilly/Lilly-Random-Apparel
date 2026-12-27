@@ -38,8 +38,8 @@ public static class RandomApparelSettingsTabProvider
             return;
         }
 
-        settings.SourceDefNames ??= new List<string>();
-        DrawPanel(rect, settings.SourceDefNames, true);
+        RandomApparelTexturePoolPreset pool = settings.GetActiveTexturePoolPreset();
+        DrawPanel(rect, pool.SourceDefNames, true);
     }
 
     // Standalone window view: edits a private working copy and never saves it.
@@ -433,11 +433,9 @@ public static class RandomApparelSettingsTabProvider
         if (settings == null)
             return;
 
-        settings.SourceDefNames = sourceDefNames
-            .Where(name => !string.IsNullOrWhiteSpace(name))
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        settings.SourceDefNamesInitialized = true;
+        settings.SetTexturePoolForPreset(
+            settings.FrameworkPresetLibrary.ActivePresetId,
+            sourceDefNames);
         LillyRandomApparelMod.SaveSettings();
     }
 

@@ -1,13 +1,20 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Lilly.Framework;
 using Lilly.Framework.Integration;
 using Lilly.Framework.Settings;
+using Lilly.Framework.UI;
+using UnityEngine;
 using Verse;
 
 namespace Lilly.RandomApparel;
 
-internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPresetHostBase
+internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPresetHostBase,
+    IEquipmentSettingsWindowLifecycleHost
 {
+    private List<string> workingTexturePool;
+    private string workingTexturePoolPresetId;
     private readonly LillyRandomApparelMod mod;
 
     public RandomApparelFrameworkSettingsHost(LillyRandomApparelMod mod)
@@ -26,6 +33,81 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
     public override EquipmentSettingsFeatures EnabledFeatures =>
         EquipmentSettingsFeatures.Stats
         | EquipmentSettingsFeatures.RecipeWorktables;
+
+    public override IEnumerable<EquipmentSettingsTab> GetCustomTabs()
+    {
+        yield return new EquipmentSettingsTab(
+            "Lilly.RandomApparel.TexturePool",
+            "LillyRandomApparel_TexturePoolTab".Translate().ToString(),
+            DrawTexturePoolTab,
+            EquipmentSettingsTabPlacement.After,
+            EquipmentSettingsTabIds.RecipeWorktables,
+            useFrameworkScroll: false);
+    }
+
+    public void OnEquipmentSettingsWindowOpened()
+    {
+        workingTexturePool = null;
+        workingTexturePoolPresetId = null;
+    }
+
+    public void OnEquipmentSettingsWindowClosing()
+    {
+        workingTexturePool = null;
+        workingTexturePoolPresetId = null;
+    }
+
+    private void DrawTexturePoolTab(Rect rect, EquipmentSettingsContext context)
+    {
+        RandomApparelSettings settings = LillyRandomApparelMod.Settings;
+        if (settings == null)
+        {
+            Widgets.Label(rect, "LillyRandomApparel_SettingsUnavailable".Translate());
+            return;
+        }
+
+        string presetId = PresetLibrary.ActivePresetId;
+        RandomApparelTexturePoolPreset pool = settings.GetTexturePoolForPreset(presetId);
+        if (workingTexturePool == null || workingTexturePoolPresetId != presetId)
+        {
+            workingTexturePoolPresetId = presetId;
+            workingTexturePool = new List<string>(pool.SourceDefNames);
+        }
+
+        const float footerHeight = 38f;
+        const float footerGap = 6f;
+        Rect editorRect = new Rect(rect.x, rect.y,
+            rect.width, Mathf.Max(0f, rect.height - footerHeight - footerGap));
+        RandomApparelSettingsTabProvider.DrawEditorPanel(editorRect, workingTexturePool);
+
+        float buttonWidth = 128f;
+        float buttonGap = 8f;
+        float buttonY = rect.yMax - footerHeight;
+        Rect cancelRect = new Rect(rect.xMax - buttonWidth * 2f - buttonGap,
+            buttonY, buttonWidth, footerHeight);
+        Rect applyRect = new Rect(rect.xMax - buttonWidth,
+            buttonY, buttonWidth, footerHeight);
+
+        string presetName = PresetLibrary.GetPreset(presetId)?.Name ?? string.Empty;
+        Widgets.Label(new Rect(rect.x, buttonY, Mathf.Max(80f, rect.width - buttonWidth * 2f - buttonGap - 8f),
+            footerHeight),
+            "LillyRandomApparel_TexturePoolPresetHint".Translate(presetName));
+
+        bool dirty = !workingTexturePool.SequenceEqual(pool.SourceDefNames);
+        if (Widgets.ButtonText(cancelRect, "LillyRandomApparel_CancelChanges".Translate()))
+        {
+            workingTexturePool = new List<string>(pool.SourceDefNames);
+        }
+
+        if (Widgets.ButtonText(applyRect, "LillyRandomApparel_ApplyChanges".Translate(),
+            true, true, dirty))
+        {
+            settings.SetTexturePoolForPreset(presetId, workingTexturePool);
+            LillyRandomApparelMod.SaveSettings();
+            workingTexturePool = new List<string>(
+                settings.GetTexturePoolForPreset(presetId).SourceDefNames);
+        }
+    }
 
     public override IEnumerable<ThingDef> GetTargets()
     {
