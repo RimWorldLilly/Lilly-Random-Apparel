@@ -31,7 +31,7 @@ Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Fra
 
 의류 설정 및 프리셋 창은 Framework의 공통 Equipment Settings UI를 사용합니다. 기본 스탯, 착용 스탯 배율, 착용 스탯 오프셋과 레시피 작업대를 설정할 수 있습니다. 여러 프리셋을 만들고 랜덤 의류 Def에 연결할 수 있습니다.
 
-각 랜덤 의류 아이템은 생성 시 원본 의상 DefName을 저장합니다. 착용, 바닥 및 인벤토리 그래픽에 동일한 원본 텍스처를 표시합니다. 텍스처 풀 변경은 기존 아이템에 자동 적용되지 않지만 Mod Options의 기존 의상 텍스처 변경 버튼으로 현재 불러온 모든 맵의 랜덤 의상을 현재 프리셋 풀에서 다시 추첨할 수 있습니다.
+각 랜덤 의류 아이템은 생성 시 원본 의상 DefName을 저장합니다. 착용 렌더 노드의 네 방향 그래픽과 바닥 및 인벤토리 그래픽에 동일한 원본 텍스처를 표시합니다. 기존 의상 텍스처 변경 명령은 착용 중인 폰의 렌더 캐시도 갱신합니다. 텍스처 풀 변경은 기존 아이템에 자동 적용되지 않습니다.
 
 Lilly-Clothes와 함께 설치하면 Lilly-Clothes 의류 프리셋 관리 창에도 텍스처 풀 탭이 선택적으로 표시됩니다. 이 통합은 편의 기능이며 랜덤 의류 Def, 스탯, 제작 설정 및 프리셋을 Lilly-Clothes에 위임하지 않습니다.
 
@@ -42,7 +42,7 @@ The enlarged texture manager opens directly from Mod Options. It shows body-type
 
 The Apparel Settings and Presets window uses the Framework common Equipment Settings UI. It manages Stat Bases, Equipped Stat Factors, Equipped Stat Offsets, and recipe worktables. Multiple presets can be created and assigned to this mod's random apparel Def.
 
-Each random apparel item stores its selected source apparel DefName when created. The same source texture is used for worn, ground, and inventory graphics. Pool edits do not automatically affect existing items, but the Mod Options re-roll command can select new textures from the active preset for random apparel on all currently loaded maps.
+Each random apparel item stores its selected source apparel DefName when created. Its four directional worn textures and its ground and inventory graphics use that same source. Re-rolling existing apparel also invalidates the render cache of pawns currently wearing changed items. Texture-pool edits do not automatically alter existing items.
 
 When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally expose the texture-pool manager as a convenience tab. Random apparel Defs, stats, crafting settings, and presets remain owned by this mod.
 
@@ -63,5 +63,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.3.50</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.3.52</modVersion>
 </ModMetaData>

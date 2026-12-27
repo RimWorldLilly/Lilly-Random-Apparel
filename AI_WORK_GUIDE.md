@@ -62,7 +62,6 @@
 - Keep the source Def selection fixed for that item after creation and after save/load unless the user explicitly invokes the existing-apparel texture re-roll command.
 - The Mod Options re-roll command uses the active preset's compatible texture pool and scans all currently loaded maps recursively with ThingOwnerUtility, including pawn apparel/inventory and nested storage containers. It does not change the pool or items on unloaded world locations.
 - Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
-- Override the final ApparelGraphicRecordGetter result with a Last-priority postfix using positional Harmony arguments (__0, __1, __2). This ensures the per-item source record is written after other postfixes.
 - For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution.
 - For ground/inventory item graphics use sourceDef.graphicData.texPath, falling back to source apparel wornGraphicPath.
 - Do not mutate the shared random apparel ThingDef graphics per item.

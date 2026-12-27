@@ -43,7 +43,7 @@ Existing standalone stat settings are migrated once into the default preset. Ena
 
 ## Texture rendering
 
-Each random apparel item stores the source apparel DefName chosen when it is created. The same source selection is used for worn graphics and ground and inventory icons. Existing items keep their saved selection when the pool changes; they are re-rolled from the active preset only when the Mod Options command is used.
+Each random apparel item stores its source apparel DefName. The pawn render node's four directional worn textures and ground/inventory icons use that same saved source. The existing-apparel re-roll command also invalidates the render cache of pawns wearing changed items. Editing the texture pool alone does not change existing selections.
 
 ## Lilly-Clothes integration
 

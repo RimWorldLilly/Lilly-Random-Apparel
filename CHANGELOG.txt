@@ -1,3 +1,8 @@
+v0.3.52
+- [수정/착용 텍스처] RimWorld 1.7의 PawnRenderNode_Apparel.GraphicsFor를 직접 패치해 폰 착용 의상에 아이템별 원본의 네 방향 텍스처를 적용.
+- [수정/기존 의상 갱신] 분리 전 ApparelGraphicRecordGetter Prefix 동작을 복원하고, 재추첨한 의상을 착용한 폰의 ApparelChanged 알림으로 렌더 트리와 아틀라스 캐시를 무효화.
+- [문서] 1.7 폰 렌더 노드와 레거시 ApparelGraphicRecord 경로의 차이를 기록.
+
 v0.3.50
 - [추가/기존 의상 텍스처] Mod Options에 기존 랜덤 의상 텍스처 재추첨 버튼과 확인창을 추가. 현재 불러온 모든 맵을 재귀 검색해 폰 착용·소지품 및 저장고/컨테이너의 랜덤 의상까지 현재 활성 프리셋 풀로 갱신.
 - [수정/작업대 작업 유형] 전용 재봉 작업대용 WorkGiverDef를 추가하고 Tailoring 작업 유형과 LillyRandomApparel_TailoringBench를 연결. recipeUsers만 설정되어 자동 작업이 누락되던 문제 수정.

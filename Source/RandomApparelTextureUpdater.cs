@@ -28,12 +28,24 @@ internal static class RandomApparelTextureUpdater
             return 0;
 
         int changed = 0;
+        HashSet<Pawn> affectedWearers = new();
+
         foreach (Thing thing in existingApparel)
         {
             RandomTextureComp comp = thing.TryGetComp<RandomTextureComp>();
-            if (comp != null && comp.TrySelectNewSource(availableSources))
-                changed++;
+            if (comp == null || !comp.TrySelectNewSource(availableSources))
+                continue;
+
+            changed++;
+            if (thing is Apparel apparel && apparel.Wearer != null)
+                affectedWearers.Add(apparel.Wearer);
         }
+
+        // Rebuild the pawn render tree and invalidate its cached atlas frame.
+        // Without this notification, already initialized apparel nodes keep
+        // drawing the old four-direction graphic after the saved Def changes.
+        foreach (Pawn wearer in affectedWearers)
+            wearer.apparel?.Notify_ApparelChanged();
 
         return changed;
     }
