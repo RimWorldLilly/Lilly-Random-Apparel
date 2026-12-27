@@ -52,6 +52,26 @@ Mod Options의 **의류 설정 및 프리셋**을 누르면 Lilly Framework의 �
 
 `Lilly-Apparel-Layer-Manager`가 레이어 순서를 적용하면 폰 의류 정렬과 렌더 트리가 갱신됩니다. 이 모드는 갱신 이후에도 아이템에 저장된 원본 텍스처가 최종 그래픽이 되도록 렌더 노드 Postfix를 마지막 우선순위로 적용합니다.
 
+## 다른 의상 모드에서 컴포넌트 사용
+
+다른 모드가 정의한 의상에도 Random-Apparel의 랜덤 텍스처 기능을 연결할 수 있습니다. 이 모드가 공개하는 `RandomTextureCompProperties`와 `RandomTextureComp`는 외부 의상 Def에서 사용할 수 있는 공용 컴포넌트입니다.
+
+외부 모드의 의상 `ThingDef`에서 기존 `<comps>` 목록에 다음 항목을 추가합니다.
+
+```xml
+<comps>
+  <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
+</comps>
+```
+
+이미 `<comps>`가 있으면 새 `<comps>` 블록을 중복으로 만들지 말고 그 안에 `<li>`만 추가합니다. 외부 의상 모드의 About.xml에는 `Lilly.RandomApparel`을 필수 의존성으로 등록하고, 로드 순서도 Random-Apparel 이후가 되도록 설정해야 합니다.
+
+컴포넌트가 붙은 의상은 생성될 때 현재 Random-Apparel 프리셋의 텍스처 풀에서 원본 의상 Def를 하나 선택해 개별 아이템에 저장합니다. 폰 착용 그래픽 네 방향, 바닥 그래픽 및 인벤토리 아이콘이 저장된 원본을 사용합니다. 텍스처 풀은 Random-Apparel의 현재 활성 프리셋을 공유합니다.
+
+외부 의상 Def의 레이어, 신체 부위 적용 범위, 스탯, 제작법, 이름 등 게임플레이 설정은 그대로 유지하고 그래픽만 원본 의상으로 대체합니다. 원본 텍스처로 사용할 의상은 텍스처 풀에 포함해야 하며, 호환 원본은 의상 Def, wornGraphicPath 및 graphicData를 가져야 합니다. 컴포넌트가 붙은 의상 자체는 자기 자신의 원본 후보에서 제외합니다.
+
+기존에 생성한 컴포넌트 의상도 Mod Options의 **이미 제작된 랜덤 텍스처 의상 변경** 명령으로 다시 추첨할 수 있습니다. 이 명령은 현재 불러온 모든 맵의 컴포넌트 적용 의상을 대상으로 하며, 폰 착용·소지품과 저장고/컨테이너 안의 의상도 포함합니다.
+
 ## Lilly-Clothes 통합
 
 Lilly-Clothes가 함께 설치되면 의류 프리셋 관리 창에 랜덤 의상 텍스처 탭이 선택적으로 표시됩니다. 이 탭은 텍스처 풀 관리 UI만 공유합니다. 랜덤 의류 Def, 스탯, 제작 설정, 작업대와 프리셋은 이 모드가 소유합니다.

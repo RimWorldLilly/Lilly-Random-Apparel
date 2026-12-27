@@ -56,6 +56,17 @@
 - Provide an apparel-pool state filter for All, Selected, and Not selected. Bulk add/remove affects only the currently filtered visible items.
 - Body-type lookup tries the selected body type, then Thin, then the unsuffixed path.
 
+## External apparel component API
+
+- RandomTextureCompProperties and RandomTextureComp are public integration types in this assembly. Their XML type name is Lilly.RandomApparel.RandomTextureCompProperties.
+- A consumer apparel ThingDef opts in by adding `<li Class="Lilly.RandomApparel.RandomTextureCompProperties" />` to its existing comps list.
+- The consumer mod must declare a dependency on packageId Lilly.RandomApparel and load after Random-Apparel so the component type is available during Def loading.
+- All Apparel Things with RandomTextureComp are eligible targets. Never gate the worn render node, ApparelGraphicRecordGetter, Thing.Graphic, cache diagnostics, or existing-item re-roll by the legacy LillyClothes_RandomTextureApparel DefName.
+- Each created target item stores its selected source apparel DefName in its own Scribe data. Use the active Random-Apparel preset's shared source texture pool. Do not change the target item's apparel properties, layers, body-part coverage, stats, recipes, or labels.
+- Exclude the target item's own ThingDef from its source candidates. Source candidates must pass IsCompatibleSource.
+- Existing-item re-roll scans loaded maps with ThingRequestGroup.Apparel and filters for Apparel instances containing RandomTextureComp. Include nested held things through ThingOwnerUtility.GetAllThingsRecursively; invalidate every affected wearer once after updating.
+- Public integration documentation belongs in About.xml and both localized README files, including dependency/load-order requirements and the XML component snippet.
+
 ## Random texture rendering
 
 - RandomTextureComp stores one source apparel DefName per created item.
@@ -75,5 +86,5 @@
 - Reference Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0, and Lilly.Framework.dll.
 - Build paths must be relative to the mod root. Do not hardcode a drive letter.
 - Check out Lilly-Framework and build against its current Assemblies/Lilly.Framework.dll.
-- Use RimWorld/Harmony/RimWorks logging. Avoid per-frame/per-draw spam. RandomTextureRenderDiagnostics writes a single diagnostic line per random apparel item/source/path on the legacy ApparelGraphicRecordGetter path. RandomTextureRenderTrace is authoritative for Harmony patch owners, final PawnRenderNode_Apparel.GraphicsFor output, the actual cached node Graphics after EnsureInitialized, and Thing.Graphic item icons. Never replace the last-priority GraphicsFor Postfix with a Prefix.
+- Use RimWorld/Harmony/RimWorks logging. Avoid per-frame/per-draw spam. RandomTextureRenderDiagnostics writes a single diagnostic line per component-enabled apparel item/source/path on the legacy ApparelGraphicRecordGetter path. RandomTextureRenderTrace is authoritative for Harmony patch owners, final PawnRenderNode_Apparel.GraphicsFor output, the actual cached node Graphics after EnsureInitialized, and Thing.Graphic item icons. Never replace the last-priority GraphicsFor Postfix with a Prefix.
 - Report compilation, generated DLL commit, and in-game runtime verification as distinct states.

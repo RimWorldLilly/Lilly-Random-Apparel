@@ -34,11 +34,11 @@
   <LillyRandomApparel_RemoveVisible>표시 항목 전체 제외</LillyRandomApparel_RemoveVisible>
   <LillyRandomApparel_NoApparel>선택한 모드에 표시할 수 있는 의상이 없습니다.</LillyRandomApparel_NoApparel>
   <LillyRandomApparel_SettingsUnavailable>랜덤 의류 설정을 불러오지 못했습니다.</LillyRandomApparel_SettingsUnavailable>
-  <LillyRandomApparel_RerollExistingApparel>이미 제작된 랜덤 의상 텍스쳐 변경</LillyRandomApparel_RerollExistingApparel>
+  <LillyRandomApparel_RerollExistingApparel>이미 제작된 랜덤 텍스처 의상 변경</LillyRandomApparel_RerollExistingApparel>
   <LillyRandomApparel_RerollRequiresLoadedGame>기존 의상 텍스쳐를 변경하려면 저장된 게임을 불러와야 합니다.</LillyRandomApparel_RerollRequiresLoadedGame>
-  <LillyRandomApparel_NoExistingApparel>현재 불러온 맵에서 변경할 랜덤 의상을 찾지 못했습니다.</LillyRandomApparel_NoExistingApparel>
+  <LillyRandomApparel_NoExistingApparel>현재 불러온 맵에서 랜덤 텍스처 컴포넌트가 적용된 의상을 찾지 못했습니다.</LillyRandomApparel_NoExistingApparel>
   <LillyRandomApparel_NoAvailableTextureSources>현재 활성 프리셋에 사용할 수 있는 텍스쳐 원본이 없습니다.</LillyRandomApparel_NoAvailableTextureSources>
-  <LillyRandomApparel_RerollTitle>기존 랜덤 의상 텍스쳐 변경</LillyRandomApparel_RerollTitle>
-  <LillyRandomApparel_RerollConfirmation>현재 불러온 모든 맵에 있는 랜덤 의상 {0}개의 텍스쳐를 현재 활성 프리셋의 풀에서 다시 선택합니다. 폰이 착용 중이거나 소지한 의상과 저장고에 보관된 의상도 포함됩니다. 기존 선택은 되돌릴 수 없습니다. 계속할까요?</LillyRandomApparel_RerollConfirmation>
-  <LillyRandomApparel_RerollResult>기존 랜덤 의상 텍스쳐 {0}개를 변경했습니다. 다른 텍스쳐를 선택할 수 없어 유지된 항목: {1}개</LillyRandomApparel_RerollResult>
+  <LillyRandomApparel_RerollTitle>기존 랜덤 텍스처 의상 변경</LillyRandomApparel_RerollTitle>
+  <LillyRandomApparel_RerollConfirmation>현재 불러온 모든 맵에 있는 랜덤 텍스처 컴포넌트 적용 의상 {0}개의 원본 텍스처를 현재 활성 프리셋의 풀에서 다시 선택합니다. 폰이 착용 중이거나 소지한 의상과 저장고 및 컨테이너에 보관된 의상도 포함됩니다. 기존 선택은 되돌릴 수 없습니다. 계속할까요?</LillyRandomApparel_RerollConfirmation>
+  <LillyRandomApparel_RerollResult>기존 랜덤 텍스처 의상 {0}개의 원본을 변경했습니다. 다른 텍스처를 선택할 수 없어 유지된 항목: {1}개</LillyRandomApparel_RerollResult>
 </LanguageData>

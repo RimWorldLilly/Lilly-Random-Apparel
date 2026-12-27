@@ -51,6 +51,26 @@ At startup, `[Lilly Random Apparel][TextureTrace] PATCH_TARGET` entries report w
 
 When `Lilly-Apparel-Layer-Manager` applies layer ordering, it refreshes worn-apparel sorting and the pawn render tree. Random Apparel now uses a last-priority render-node Postfix so the per-item saved source remains the final worn graphic after that refresh.
 
+## Using the component from other apparel mods
+
+Other apparel mods can opt their own apparel Defs into Random-Apparel's random texture system. The public `RandomTextureCompProperties` and `RandomTextureComp` classes are intended for this integration.
+
+Add this entry to the existing `comps` list of the target apparel ThingDef:
+
+```xml
+<comps>
+  <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
+</comps>
+```
+
+When the ThingDef already has a `comps` list, add only the `li` entry to that list; do not create a duplicate `comps` node. The external apparel mod must declare `Lilly.RandomApparel` as a required dependency in its About.xml and load after Random-Apparel.
+
+When an item is created, the component selects and saves one source apparel Def from the currently active Random-Apparel preset's texture pool. The saved source supplies the four directional worn graphics and the ground/inventory item graphics. External apparel shares the active Random-Apparel texture pool.
+
+The external apparel Def keeps its own layers, body-part coverage, stats, recipes, label, and other gameplay settings. Only its visual graphics are replaced. Add compatible source apparel to the texture pool. A compatible source must be apparel with a wornGraphicPath and graphicData. A component-enabled apparel item is excluded from selecting its own Def as its source.
+
+The Mod Options command **Change textures of existing component-enabled apparel** can also re-roll existing items on all currently loaded maps, including apparel worn or carried by pawns and apparel held in storage or nested containers.
+
 ## Lilly-Clothes integration
 
 When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally show a Random Apparel Texture tab. This shares only the texture-pool UI. Random apparel Defs, stats, crafting settings, workbench, and presets remain owned by this mod.

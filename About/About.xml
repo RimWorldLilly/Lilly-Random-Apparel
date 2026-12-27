@@ -35,6 +35,12 @@ Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Fra
 
 Lilly-Clothes와 함께 설치하면 Lilly-Clothes 의류 프리셋 관리 창에도 텍스처 풀 탭이 선택적으로 표시됩니다. 이 통합은 편의 기능이며 랜덤 의류 Def, 스탯, 제작 설정 및 프리셋을 Lilly-Clothes에 위임하지 않습니다.
 
+[다른 의상 모드의 컴포넌트 연동]
+다른 의상 모드의 Apparel ThingDef에 아래 컴포넌트를 추가하면 해당 의상도 랜덤 텍스처 기능을 사용할 수 있습니다. 외부 모드는 Lilly.RandomApparel을 필수 의존성으로 등록하고 이 모드 이후에 로드해야 합니다.
+<comps>
+  <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
+</comps>
+컴포넌트가 붙은 의상은 현재 활성 Random-Apparel 프리셋의 텍스처 풀에서 원본 의상 Def를 선택해 아이템별로 저장합니다. 기존 의상의 레이어, 신체 부위 적용 범위, 스탯 및 제작 설정은 유지하고 착용 네 방향 그래픽과 아이템 그래픽만 원본 텍스처로 대체합니다. 외부 의상도 같은 텍스처 풀을 공유하며, 기존 아이템은 Mod Options에서 다시 추첨할 수 있습니다.
 [English]
 Lilly Random Apparel adds random apparel for RimWorld 1.7. Lilly Framework is a required dependency. This mod owns its random texture pool, apparel Def, dedicated layer, storage category, and tailoring bench. Common stat and recipe-worktable settings use Framework UI and presets.
 
@@ -46,6 +52,12 @@ Each random apparel item stores its selected source apparel DefName when created
 
 When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally expose the texture-pool manager as a convenience tab. Random apparel Defs, stats, crafting settings, and presets remain owned by this mod.
 
+[External apparel component integration]
+Other apparel mods can opt their Apparel ThingDefs into this random texture system by adding the component below. The external mod must declare Lilly.RandomApparel as a required dependency and load after this mod.
+<comps>
+  <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
+</comps>
+Each component-enabled item selects and saves a source apparel Def from the active Random-Apparel preset's texture pool. The target apparel keeps its own layers, body-part coverage, stats, and crafting settings; only its four directional worn graphics and item graphics are replaced. External apparel shares the same texture pool, and existing items can be re-rolled from Mod Options.
 [저작권 및 라이선스]
 저작권자: Copyright (C) 2026 Lilly
 라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
@@ -63,5 +75,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.3.54</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.4.67</modVersion>
 </ModMetaData>
