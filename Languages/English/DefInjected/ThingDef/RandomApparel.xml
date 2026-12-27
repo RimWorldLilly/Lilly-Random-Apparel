@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyClothes_RandomTextureApparel.label>random texture apparel</LillyClothes_RandomTextureApparel.label>
+  <LillyClothes_RandomTextureApparel.description>Decorative apparel that stores the selected source apparel appearance on each item when created. Stats and crafting settings are managed independently in this mod.</LillyClothes_RandomTextureApparel.description>
+  <LillyRandomApparel_TailoringBench.label>Random Apparel tailoring bench</LillyRandomApparel_TailoringBench.label>
+  <LillyRandomApparel_TailoringBench.description>A dedicated hand-tailoring workbench for the Random Apparel mod's crafting recipes. It requires no electricity.</LillyRandomApparel_TailoringBench.description>
+</LanguageData>

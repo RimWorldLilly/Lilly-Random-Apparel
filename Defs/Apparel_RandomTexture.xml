@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <ThingDef ParentName="LillyClothes_ClothingBase">
+  <ThingDef ParentName="LillyRandomApparel_ClothingBase">
     <defName>LillyClothes_RandomTextureApparel</defName>
     <label>random texture apparel</label>
     <description>Decorative apparel whose appearance is selected from the random texture pool. Its appearance is fixed when the item is created.</description>
     <graphicData>
       <texPath>Apparel/Lilly/RandomTextureApparel</texPath>
+      <drawSize>(1,1)</drawSize>
     </graphicData>
-    <apparel>
-      <wornGraphicPath>Apparel/Lilly/RandomTextureApparel</wornGraphicPath>
-    </apparel>
-    <comps>
-      <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
-    </comps>
+    <apparel><wornGraphicPath>Apparel/Lilly/RandomTextureApparel</wornGraphicPath></apparel>
+    <comps><li Class="Lilly.RandomApparel.RandomTextureCompProperties" /></comps>
   </ThingDef>
 </Defs>

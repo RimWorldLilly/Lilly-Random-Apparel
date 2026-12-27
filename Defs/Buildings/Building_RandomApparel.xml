@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BenchBase">
+    <defName>LillyRandomApparel_TailoringBench</defName>
+    <label>Lilly Random Apparel tailoring bench</label>
+    <description>A dedicated hand-tailoring workbench for making Lilly Random Apparel items. It requires no electricity.</description>
+    <thingClass>Building_WorkTable</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Production/LillyRandomApparel_TailoringBench</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,1)</drawSize>
+      <shaderType>CutoutComplex</shaderType>
+      <damageData>
+        <cornerTL>Damage/Corner</cornerTL>
+        <cornerTR>Damage/Corner</cornerTR>
+        <cornerBL>Damage/Corner</cornerBL>
+        <cornerBR>Damage/Corner</cornerBR>
+      </damageData>
+    </graphicData>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>0.20</staticSunShadowHeight>
+    <costStuffCount>1</costStuffCount>
+    <stuffCategories><li>Woody</li></stuffCategories>
+    <statBases><WorkToBuild>1000</WorkToBuild><MaxHitPoints>10000</MaxHitPoints></statBases>
+    <size>(1,1)</size>
+    <designationCategory>Production</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>0</pathCost>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <surfaceType>Item</surfaceType>
+    <inspectorTabs><li>ITab_Bills</li></inspectorTabs>
+    <building><spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity></building>
+    <comps>
+      <li Class="CompProperties_AffectedByFacilities">
+        <linkableFacilities><li>ToolCabinet</li></linkableFacilities>
+      </li>
+    </comps>
+    <placeWorkers><li>PlaceWorker_ShowFacilitiesConnections</li></placeWorkers>
+    <minifiedDef>MinifiedThing</minifiedDef>
+  </ThingDef>
+</Defs>

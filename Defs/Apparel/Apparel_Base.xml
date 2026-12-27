@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="LillyRandomApparel_EquipmentBase" ParentName="ApparelMakeableBase" Abstract="True">
+    <useHitPoints>true</useHitPoints>
+    <thingCategories><li>LillyRandomApparel_PresetCategory</li></thingCategories>
+    <comps><li><compClass>CompColorable</compClass></li></comps>
+    <costList><Cloth>1</Cloth></costList>
+    <statBases>
+      <Beauty>0</Beauty>
+      <MaxHitPoints>10000</MaxHitPoints>
+      <WorkToMake>1000</WorkToMake>
+      <Mass>0.5</Mass>
+    </statBases>
+    <graphicData>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <color>(1,1,1,1)</color>
+    </graphicData>
+    <colorGenerator Class="ColorGenerator_Options">
+      <options><li><weight>10</weight><only>RGBA(1,1,1,1)</only></li></options>
+    </colorGenerator>
+    <recipeMaker>
+      <useIngredientsForColor>false</useIngredientsForColor>
+      <recipeUsers Inherit="False"><li>LillyRandomApparel_TailoringBench</li></recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+  <ThingDef Name="LillyRandomApparel_ClothingBase"
+            ParentName="LillyRandomApparel_EquipmentBase" Abstract="True">
+    <description>Random apparel appearance item.</description>
+    <apparel>
+      <bodyPartGroups>
+        <li>FullHead</li><li>Neck</li><li>Torso</li><li>Shoulders</li>
+        <li>Arms</li><li>Hands</li><li>LeftHand</li><li>RightHand</li>
+        <li>Waist</li><li>Legs</li><li>Feet</li>
+      </bodyPartGroups>
+      <layers><li>LillyRandomApparel_Layer_Outer</li></layers>
+    </apparel>
+  </ThingDef>
+</Defs>

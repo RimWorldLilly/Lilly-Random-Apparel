@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyClothes_RandomTextureApparel.label>랜덤 텍스처 의상</LillyClothes_RandomTextureApparel.label>
+  <LillyClothes_RandomTextureApparel.description>생성 시 선택된 원본 의상 외형을 개별 아이템에 저장하는 장식용 의상입니다. 스탯과 제작 설정은 이 모드의 옵션에서 별도로 관리합니다.</LillyClothes_RandomTextureApparel.description>
+  <LillyRandomApparel_TailoringBench.label>랜덤 의류 전용 재봉 작업대</LillyRandomApparel_TailoringBench.label>
+  <LillyRandomApparel_TailoringBench.description>랜덤 의류 모드의 제작 레시피를 처리하는 수동 재봉 작업대입니다. 전력이 필요하지 않습니다.</LillyRandomApparel_TailoringBench.description>
+</LanguageData>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ApparelLayerDef>
+    <defName>LillyRandomApparel_Layer_Outer</defName>
+    <label>Lilly Random Apparel Outer</label>
+    <drawOrder>299</drawOrder>
+  </ApparelLayerDef>
+</Defs>
