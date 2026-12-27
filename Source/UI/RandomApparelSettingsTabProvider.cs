@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Lilly.Framework.UI;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -25,21 +24,7 @@ public static class RandomApparelSettingsTabProvider
     private static Rot4 previewDirection = Rot4.South;
     private static List<ThingDef> cachedAllApparel;
 
-    public static IEnumerable<EquipmentSettingsTab> CreateTabs()
-    {
-        return new[]
-        {
-            new EquipmentSettingsTab(
-                TabId,
-                "LillyRandomApparel_TabTitle".Translate(),
-                DrawTab,
-                EquipmentSettingsTabPlacement.After,
-                Lilly.Framework.UI.EquipmentSettingsTabRegistry.CommonTabIds.First(tabId => tabId == "ApparelAppearance"),
-                1)
-        };
-    }
-
-    private static void DrawTab(Rect rect, EquipmentSettingsContext context)
+    public static void DrawPanel(Rect rect)
     {
         RandomApparelSettings settings = LillyRandomApparelMod.Settings;
         if (settings == null)
@@ -57,7 +42,6 @@ public static class RandomApparelSettingsTabProvider
         Rect apparelRect = new Rect(
             modRect.xMax + 8f, bodyY,
             content.width - ModPaneWidth - 8f, content.yMax - bodyY);
-
         DrawModPane(modRect);
         DrawApparelPane(apparelRect, settings);
     }
