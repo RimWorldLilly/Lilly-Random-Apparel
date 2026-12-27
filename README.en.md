@@ -13,9 +13,9 @@ A random apparel mod for RimWorld 1.7. Lilly Framework is a required dependency.
 
 ## Random texture manager
 
-Open **Apparel settings and presets** from this mod's Mod Options, then select the **Texture Pool** tab. It has body-type and direction preview controls at the top, a mod list on the left, apparel icon tiles in the center, and a worn-layer filter on the right. Each equipment preset stores its own source apparel pool.
+Open **Apparel settings and presets** from this mod's Mod Options, then select the **Texture Pool** tab. It has body-type and direction preview controls at the top, a mod list on the left, apparel and weapon source tiles in the center, and a worn-layer filter on the right. Apparel and weapons share each preset's texture pool, but each component selects sources matching its own equipment type. Each equipment preset stores its own source apparel pool.
 
-The selection-state filter can show All, Selected, or Not selected apparel. Add/remove-all-visible actions affect only the current results after search, worn-layer, and selection-state filters. Tile clicks and bulk changes modify the active preset's temporary working list. **Apply** writes the list to that preset. **Cancel** or closing the Equipment Settings window discards pending edits. The layer filter supports multiple selections; when one or more layers are selected, only apparel using at least one selected layer appears in the center grid.
+The selection-state filter can show All, Selected, or Not selected source items. Selecting a worn-layer filter limits the grid to apparel; clearing the layer filter also shows weapons. Add/remove-all-visible actions affect only the current results after search, worn-layer, and selection-state filters. Tile clicks and bulk changes modify the active preset's temporary working list. **Apply** writes the list to that preset. **Cancel** or closing the Equipment Settings window discards pending edits. The layer filter supports multiple selections; when one or more layers are selected, only apparel using at least one selected layer appears in the center grid.
 
 Body type and direction are preview-only. Changing a texture pool does not automatically alter existing items. To re-roll existing items, use **Change textures of existing random apparel** in Mod Options. After confirmation, the active preset's pool is used for random apparel on all currently loaded maps, including apparel worn or carried by pawns and apparel stored in containers. Items remain unchanged when no different compatible source is available.
 
@@ -26,7 +26,7 @@ Open **Apparel settings and presets** from Mod Options to display Lilly Framewor
 - The Stats tab manages Stat Bases, Equipped Stat Factors, and Equipped Stat Offsets.
 - The Recipe Worktables tab selects which worktables can craft this random apparel.
 - The Texture Pool tab manages the source apparel list associated with the active preset. Switching presets switches the active pool as well.
-- The preset manager supports multiple profiles and target assignment to this mod's random apparel Def.
+- The preset manager supports multiple profiles. The Target Picker tab can assign apparel, accessories, and weapon Defs from other mods to the active preset. The candidate list starts with nothing selected, so targets must be explicitly selected before assignment.
 - The preset library is stored in this mod's ModSettings, not in Lilly-Clothes.
 
 Existing standalone stat settings are migrated once into the default preset. Enabled Stat Base, Equipped Factor, and Equipped Offset values are migrated as Framework SetValue entries; disabled entries remain unchanged.
@@ -43,7 +43,7 @@ Existing standalone stat settings are migrated once into the default preset. Ena
 
 ## Texture rendering
 
-Each random apparel item stores its source apparel DefName. The pawn render node's four directional worn textures and ground/inventory icons use that same saved source. The existing-apparel re-roll command also invalidates the render cache of pawns wearing changed items. Editing the texture pool alone does not change existing selections.
+Each random apparel item stores its source apparel DefName. The pawn render node's four directional worn textures and ground/inventory icons use that same saved source. The existing-equipment re-roll command processes apparel and weapon components together and invalidates the render cache of pawns wearing changed apparel. Editing the texture pool alone does not change existing selections.
 
 ## Render diagnostic logs
 
@@ -51,25 +51,44 @@ At startup, `[Lilly Random Apparel][TextureTrace] PATCH_TARGET` entries report w
 
 When `Lilly-Apparel-Layer-Manager` applies layer ordering, it refreshes worn-apparel sorting and the pawn render tree. Random Apparel now uses a last-priority render-node Postfix so the per-item saved source remains the final worn graphic after that refresh.
 
-## Using the component from other apparel mods
+## Target picker and automatic component registration
 
-Other apparel mods can opt their own apparel Defs into Random-Apparel's random texture system. The public `RandomTextureCompProperties` and `RandomTextureComp` classes are intended for this integration.
+The Lilly Framework **Target Picker** tab uses the shared Mod / ThingCategory / Def tile selector. It supports apparel and accessories as well as weapons. The candidate list starts with no items selected. After selecting the intended Defs, use **Assign Targets to Active Preset** in the footer to add the matching component to each Def.
 
-Add this entry to the existing `comps` list of the target apparel ThingDef:
+- Apparel and accessory Defs receive `RandomTextureCompProperties`.
+- Weapon Defs receive `RandomTextureWeaponCompProperties`.
 
+This picker controls which Defs are assigned to a preset. The actual targets for common Stats and Recipe Worktables application remain this mod's original random-apparel template Def, so assigning an external item does not cause those common settings to overwrite its stats or recipes.
+
+When a Def is unassigned, its preset-managed component remains attached but becomes inactive. Reassigning it enables the component again. Existing map items are also checked so missing components can be added to items created before assignment.
+
+Accessories registered by RimWorld as Apparel use the apparel component. Their category placement follows the ThingCategoryDef membership provided by their owning mod.
+
+## Using components directly from other mods
+
+A consumer mod that does not use the Target Picker can add the matching component directly to an existing ThingDef comps list.
+
+Apparel and accessories:
 ```xml
 <comps>
   <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
 </comps>
 ```
 
-When the ThingDef already has a `comps` list, add only the `li` entry to that list; do not create a duplicate `comps` node. The external apparel mod must declare `Lilly.RandomApparel` as a required dependency in its About.xml and load after Random-Apparel.
+Weapons:
+```xml
+<comps>
+  <li Class="Lilly.RandomApparel.RandomTextureWeaponCompProperties" />
+</comps>
+```
 
-When an item is created, the component selects and saves one source apparel Def from the currently active Random-Apparel preset's texture pool. The saved source supplies the four directional worn graphics and the ground/inventory item graphics. External apparel shares the active Random-Apparel texture pool.
+When a ThingDef already has a `comps` list, add only the `li` entry and do not create a duplicate block. The consumer mod must declare Lilly.RandomApparel as a required dependency in About.xml and load after Random-Apparel.
 
-The external apparel Def keeps its own layers, body-part coverage, stats, recipes, label, and other gameplay settings. Only its visual graphics are replaced. Add compatible source apparel to the texture pool. A compatible source must be apparel with a wornGraphicPath and graphicData. A component-enabled apparel item is excluded from selecting its own Def as its source.
+Components added explicitly through XML use the active Random-Apparel preset's texture pool. Components inserted by the Target Picker use the pool of the preset assigned to that Def. The apparel component selects only apparel sources; the weapon component selects only weapon sources.
 
-The Mod Options command **Change textures of existing component-enabled apparel** can also re-roll existing items on all currently loaded maps, including apparel worn or carried by pawns and apparel held in storage or nested containers.
+Each created item saves its selected source DefName. Apparel replaces the four directional worn graphics and its ground/inventory graphics. Weapons use the source weapon's GraphicData for ground, inventory, and pawn-held graphics. The target Def's apparel layers, body-part coverage, stats, recipes, and gameplay settings are not changed.
+
+The Mod Options command **Re-roll existing random-texture equipment** can re-roll both component types. It searches currently loaded maps recursively, including pawn equipment, inventories, storage, and nested containers. Preset-managed items use the texture pool assigned to their target Def.
 
 ## Lilly-Clothes integration
 

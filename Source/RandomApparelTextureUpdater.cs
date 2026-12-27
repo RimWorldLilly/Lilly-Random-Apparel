@@ -9,7 +9,7 @@ internal static class RandomApparelTextureUpdater
 {
     public static int CountExistingApparel()
     {
-        return CollectExistingApparel().Count;
+        return CollectExistingItems().Count;
     }
 
     public static int GetAvailableSourceCount()
@@ -19,81 +19,96 @@ internal static class RandomApparelTextureUpdater
 
     public static int RerollExistingApparel(out int processed)
     {
-        List<Thing> existingApparel = CollectExistingApparel();
-        processed = existingApparel.Count;
-
-        List<ThingDef> availableSources = ResolveAvailableSources();
-        if (existingApparel.Count == 0 || availableSources.Count == 0)
-            return 0;
+        List<Thing> existingItems = CollectExistingItems();
+        processed = existingItems.Count;
 
         int changed = 0;
         HashSet<Pawn> affectedWearers = new();
 
-        foreach (Thing thing in existingApparel)
+        foreach (Thing thing in existingItems)
         {
-            RandomTextureComp comp = thing.TryGetComp<RandomTextureComp>();
-            if (comp == null || !comp.TrySelectNewSource(availableSources))
-                continue;
+            bool itemChanged = false;
+            if (thing is Apparel apparel)
+            {
+                RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
+                itemChanged = comp != null && comp.TrySelectNewSource();
+                if (itemChanged && apparel.Wearer != null)
+                    affectedWearers.Add(apparel.Wearer);
+            }
+            else if (thing is ThingWithComps weapon)
+            {
+                RandomTextureWeaponComp comp = weapon.TryGetComp<RandomTextureWeaponComp>();
+                itemChanged = comp != null && comp.TrySelectNewSource();
+            }
 
-            changed++;
-            if (thing is Apparel apparel && apparel.Wearer != null)
-                affectedWearers.Add(apparel.Wearer);
+            if (itemChanged)
+                changed++;
         }
 
-        // Rebuild the pawn render tree and invalidate its cached atlas frame.
-        // Without this notification, already initialized apparel nodes keep
-        // drawing the old four-direction graphic after the saved Def changes.
         foreach (Pawn wearer in affectedWearers)
             wearer.apparel?.Notify_ApparelChanged();
 
         return changed;
     }
 
-    private static List<Thing> CollectExistingApparel()
+    private static List<Thing> CollectExistingItems()
     {
         List<Thing> result = new();
-        if (Current.ProgramState != ProgramState.Playing)
+        if (Current.ProgramState != ProgramState.Playing
+            || Find.Maps == null || Find.Maps.Count == 0)
             return result;
 
-        if (Find.Maps == null || Find.Maps.Count == 0)
-            return result;
-
-        HashSet<Thing> uniqueApparel = new();
+        HashSet<Thing> uniqueItems = new();
         foreach (Map map in Find.Maps)
         {
             if (map == null)
                 continue;
 
-            List<Thing> mapApparel = new();
+            List<Thing> mapItems = new();
             ThingOwnerUtility.GetAllThingsRecursively(
-                map, ThingRequest.ForGroup(ThingRequestGroup.Apparel), mapApparel,
+                map, ThingRequest.ForGroup(ThingRequestGroup.Apparel), mapItems,
+                allowUnreal: true, passCheck: null, alsoGetSpawnedThings: true);
+            ThingOwnerUtility.GetAllThingsRecursively(
+                map, ThingRequest.ForGroup(ThingRequestGroup.Weapon), mapItems,
                 allowUnreal: true, passCheck: null, alsoGetSpawnedThings: true);
 
-            foreach (Thing thing in mapApparel)
+            foreach (Thing thing in mapItems)
             {
-                if (thing is Apparel && !thing.Destroyed
-                    && thing.TryGetComp<RandomTextureComp>() != null)
-                {
-                    uniqueApparel.Add(thing);
-                }
+                if (thing == null || thing.Destroyed)
+                    continue;
+
+                bool hasApparelComp = thing is Apparel
+                    && thing.TryGetComp<RandomTextureComp>() != null;
+                bool hasWeaponComp = thing is ThingWithComps
+                    && thing.TryGetComp<RandomTextureWeaponComp>() != null;
+                if (hasApparelComp || hasWeaponComp)
+                    uniqueItems.Add(thing);
             }
         }
 
-        result.AddRange(uniqueApparel);
+        result.AddRange(uniqueItems);
         return result;
     }
 
     private static List<ThingDef> ResolveAvailableSources()
     {
-        List<string> configuredNames = LillyRandomApparelMod.GetActiveTexturePoolDefNames();
-        if (configuredNames == null || configuredNames.Count == 0)
+        RandomApparelSettings settings = LillyRandomApparelMod.Settings;
+        if (settings == null)
             return new List<ThingDef>();
+
+        settings.FrameworkPresetLibrary.EnsureDefaults();
+        IEnumerable<string> configuredNames = settings.TexturePoolPresets
+            .Where(preset => preset != null)
+            .SelectMany(preset => preset.SourceDefNames ?? new List<string>())
+            .Concat(LillyRandomApparelMod.GetActiveTexturePoolDefNames()
+                ?? new List<string>());
 
         return configuredNames
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Distinct()
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(RandomTextureComp.IsCompatibleSource)
+            .Where(def => RandomTextureComp.IsCompatibleSource(def)
+                || RandomTextureWeaponComp.IsCompatibleSource(def))
             .ToList();
     }
 }

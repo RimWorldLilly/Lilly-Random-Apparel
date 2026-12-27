@@ -22,7 +22,7 @@
 
 - Use EquipmentSettingsPresetHostBase and EquipmentSettingsWindow.
 - Persist EquipmentPresetLibrary in this mod's RandomApparelSettings.
-- The focused host exposes only the random apparel Def owned by this PackageId. Do not enable TargetPicker unless more owned apparel Defs are added.
+- `GetTargets()` remains limited to this mod's random apparel template Def because the common Stats and Recipe Worktables tabs must not apply to external targets. The host separately implements `IEquipmentSettingsTargetPickerProvider.GetTargetPickerTargets()` to list supported `ThingDef.IsApparel` and `ThingDef.IsWeapon` targets across loaded mods. Set `SelectAllTargetsByDefault => false` so first use does not connect every candidate to a preset.
 - Enable only EquipmentSettingsFeatures.Stats and EquipmentSettingsFeatures.RecipeWorktables.
 - Use the Framework profile for Stat Base, Equipped Stat Factor, Equipped Stat Offset, and recipe worktable settings.
 - Migrate pre-Framework stat settings once into the default Framework preset. Preserve legacy ModSettings fields and Scribe keys for this migration.
@@ -33,7 +33,7 @@
 
 - Own the abstract apparel base and dedicated LillyRandomApparel_TailoringBench Def.
 - Keep the workbench manual, unpowered, 1x1, bill-enabled, and linkable to Tool Cabinets.
-- The host implements IEquipmentSettingsWorktableProvider and explicitly supplies LillyRandomApparel_TailoringBench to the Framework Recipe Worktables selector.
+- The host implements IEquipmentSettingsTargetPickerProvider for preset assignment candidates and IEquipmentSettingsWorktableProvider for its dedicated bench. `WriteSettings()` calls RandomTextureTargetComponentManager.SyncPresetManagedComponents before saving, so newly assigned candidates receive their type-specific component. Common settings Apply targets remain only the random apparel template.
 - Register a dedicated WorkGiverDef for the tailoring bench: use WorkGiver_DoBill, set workType to Tailoring, and include LillyRandomApparel_TailoringBench in fixedBillGiverDefs. recipeMaker.recipeUsers alone does not register the pawn's work type or make the bench discoverable to the bill WorkGiver.
 - The Framework Recipe Worktables tab controls recipeMaker.recipeUsers for this mod's apparel Def.
 - Do not add global or per-workbench BillStack registration/removal buttons or gizmos.
@@ -56,16 +56,27 @@
 - Provide an apparel-pool state filter for All, Selected, and Not selected. Bulk add/remove affects only the currently filtered visible items.
 - Body-type lookup tries the selected body type, then Thin, then the unsuffixed path.
 
-## External apparel component API
+## External equipment component API
 
-- RandomTextureCompProperties and RandomTextureComp are public integration types in this assembly. Their XML type name is Lilly.RandomApparel.RandomTextureCompProperties.
-- A consumer apparel ThingDef opts in by adding `<li Class="Lilly.RandomApparel.RandomTextureCompProperties" />` to its existing comps list.
+- RandomTextureCompProperties / RandomTextureComp are public Apparel integration types. RandomTextureWeaponCompProperties / RandomTextureWeaponComp are public Weapon integration types.
+- Apparel and accessory Defs opt in with `<li Class="Lilly.RandomApparel.RandomTextureCompProperties" />`; weapon Defs opt in with `<li Class="Lilly.RandomApparel.RandomTextureWeaponCompProperties" />` in the existing comps list.
 - The consumer mod must declare a dependency on packageId Lilly.RandomApparel and load after Random-Apparel so the component type is available during Def loading.
-- All Apparel Things with RandomTextureComp are eligible targets. Never gate the worn render node, ApparelGraphicRecordGetter, Thing.Graphic, cache diagnostics, or existing-item re-roll by the legacy LillyClothes_RandomTextureApparel DefName.
+- All active Apparel Things with RandomTextureComp and all active weapon Things with RandomTextureWeaponComp are eligible. Never gate these render paths or existing-item re-roll by the legacy LillyClothes_RandomTextureApparel DefName. Preset-managed comps are active only while their ThingDef is assigned to a preset.
 - Each created target item stores its selected source apparel DefName in its own Scribe data. Use the active Random-Apparel preset's shared source texture pool. Do not change the target item's apparel properties, layers, body-part coverage, stats, recipes, or labels.
 - Exclude the target item's own ThingDef from its source candidates. Source candidates must pass IsCompatibleSource.
-- Existing-item re-roll scans loaded maps with ThingRequestGroup.Apparel and filters for Apparel instances containing RandomTextureComp. Include nested held things through ThingOwnerUtility.GetAllThingsRecursively; invalidate every affected wearer once after updating.
+- Existing-item re-roll scans loaded maps with both ThingRequestGroup.Apparel and ThingRequestGroup.Weapon, including nested pawn inventories and storage via ThingOwnerUtility.GetAllThingsRecursively. Preset-managed items use the texture pool of their assigned preset; XML components use the active preset. Invalidate every affected apparel wearer once after updating.
 - Public integration documentation belongs in About.xml and both localized README files, including dependency/load-order requirements and the XML component snippet.
+
+## Target Picker and preset-managed components
+
+- Implement the Framework `IEquipmentSettingsTargetPickerProvider` on the preset host. `GetTargetPickerTargets()` enumerates compatible Apparel and Weapon ThingDefs, excluding this mod's random-template Def.
+- Set `SelectAllTargetsByDefault => false` because this list contains Defs from all loaded mods. The user must explicitly select candidates before assigning them to the active preset.
+- Keep `GetTargets()` limited to the random-apparel template Def; it is the separate common-settings Apply list. Do not allow TargetPicker candidates to flow into Stats or Recipe Worktables Apply.
+- After preset assignment, `SyncPresetManagedComponents()` inserts RandomTextureCompProperties on Apparel Defs or RandomTextureWeaponCompProperties on Weapon Defs. It also attaches missing comps to existing map items. A preset-managed component remains attached after unassignment but IsActive returns false; reassignment reactivates it.
+- RandomTextureComp reads the assigned preset's apparel source list; RandomTextureWeaponComp reads the assigned preset's weapon source list. Both lists live in the same per-preset source pool UI but apply strict type filtering.
+- Accessories represented by `ThingDef.IsApparel` use the Apparel component. Do not infer accessory type using label strings; category display follows the Def's ThingCategory membership.
+- External XML components have `presetManaged=false` and use the current active preset. Require the external mod to declare Lilly.RandomApparel and load after it.
+- Do not delete an existing target Def's `comps` list or overwrite other comp properties. Add or reuse only the matching component properties type.
 
 ## Random texture rendering
 

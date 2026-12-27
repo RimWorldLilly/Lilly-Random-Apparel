@@ -12,7 +12,8 @@ namespace Lilly.RandomApparel;
 
 internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPresetHostBase,
     IEquipmentSettingsWindowLifecycleHost,
-    IEquipmentSettingsWorktableProvider
+    IEquipmentSettingsWorktableProvider,
+    IEquipmentSettingsTargetPickerProvider
 {
     private List<string> workingTexturePool;
     private string workingTexturePoolPresetId;
@@ -33,7 +34,8 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
 
     public override EquipmentSettingsFeatures EnabledFeatures =>
         EquipmentSettingsFeatures.Stats
-        | EquipmentSettingsFeatures.RecipeWorktables;
+        | EquipmentSettingsFeatures.RecipeWorktables
+        | EquipmentSettingsFeatures.TargetPicker;
 
     public IEnumerable<ThingDef> GetAdditionalWorktables()
     {
@@ -118,6 +120,9 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
         }
     }
 
+    public IEnumerable<ThingDef> GetTargetPickerTargets() =>
+        RandomTextureTargetComponentManager.GetTargetPickerTargets();
+
     public override IEnumerable<ThingDef> GetTargets()
     {
         ThingDef apparel = DefDatabase<ThingDef>.GetNamedSilentFail(
@@ -126,5 +131,9 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
             yield return apparel;
     }
 
-    public override void WriteSettings() => LillyRandomApparelMod.SaveSettings();
+    public override void WriteSettings()
+    {
+        RandomTextureTargetComponentManager.SyncPresetManagedComponents();
+        LillyRandomApparelMod.SaveSettings();
+    }
 }

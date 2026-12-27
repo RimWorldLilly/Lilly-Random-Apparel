@@ -1,3 +1,4 @@
+using System;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -13,7 +14,7 @@ internal static class RandomTextureGraphicUtility
             path = sourceDef?.graphicData?.texPath;
         if (string.IsNullOrWhiteSpace(path))
             return null;
-        if (sourceDef.apparel.LastLayer?.defName == "Overhead")
+        if (sourceDef.apparel?.LastLayer?.defName == "Overhead")
             return path;
 
         string requestedPath = path + "_" + (bodyType?.defName ?? BodyTypeDefOf.Thin.defName);
@@ -63,5 +64,19 @@ internal static class RandomTextureGraphicUtility
 
         return GraphicDatabase.Get<Graphic_Multi>(
             path, ShaderDatabase.Cutout, sourceDef.graphicData.drawSize, apparel.DrawColor);
+    }
+
+    public static Graphic GetWeaponGraphic(ThingWithComps weapon, ThingDef sourceDef)
+    {
+        GraphicData data = sourceDef?.graphicData;
+        if (weapon == null || data == null || string.IsNullOrWhiteSpace(data.texPath))
+            return null;
+
+        Type graphicClass = data.graphicClass ?? typeof(Graphic_Single);
+        Shader shader = data.shaderType?.Shader ?? ShaderDatabase.Cutout;
+        return GraphicDatabase.Get(
+            graphicClass, data.texPath, shader, data.drawSize,
+            weapon.DrawColor, weapon.DrawColorTwo, data,
+            data.shaderParameters, data.maskPath);
     }
 }

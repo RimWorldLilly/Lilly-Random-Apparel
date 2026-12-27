@@ -36,6 +36,12 @@ public sealed class LillyRandomApparelMod : Mod
     internal static List<string> GetActiveTexturePoolDefNames() =>
         Settings?.GetActiveTexturePoolPreset()?.SourceDefNames;
 
+    internal static List<string> GetTexturePoolDefNamesForTarget(ThingDef target) =>
+        RandomTextureTargetComponentManager.GetTexturePoolDefNamesForTarget(target);
+
+    internal static bool IsTargetAssignedToPreset(ThingDef target) =>
+        RandomTextureTargetComponentManager.IsPresetManagedTarget(target);
+
     public override void DoSettingsWindowContents(UnityEngine.Rect inRect)
     {
         const float buttonHeight = 38f;
@@ -140,6 +146,7 @@ public sealed class LillyRandomApparelMod : Mod
         bool worktablesMigrated = Settings.MigrateLegacyRecipeWorkbenchReferences();
         Settings.EnsureDefaults();
         frameworkSettingsHost.PresetLibrary.EnsureDefaults();
+        RandomTextureTargetComponentManager.SyncPresetManagedComponents();
 
         // The Framework applies only this mod's apparel Def and synchronizes implied recipes.
         frameworkSettingsHost.ApplyTargets(frameworkSettingsHost.GetTargets().ToList());

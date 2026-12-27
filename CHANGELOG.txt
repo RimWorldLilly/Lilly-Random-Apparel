@@ -1,3 +1,13 @@
+v0.4.68
+- [추가/적용 대상] Lilly Framework의 TargetPicker를 연결하고, 프리셋 할당 후보를 기존 설정 탭의 Apply 대상과 분리.
+- [추가/Def 컴포넌트] 프리셋에 연결된 Apparel Def에 RandomTextureComp, 무기 Def에 RandomTextureWeaponComp를 자동 삽입. 기존 게임 내 아이템에도 누락된 컴포넌트를 안전하게 추가.
+- [추가/무기 텍스처] Thing.Graphic을 통해 무기 바닥, 인벤토리 및 폰 장착 그래픽에 원본 Def의 GraphicData 적용.
+- [확장/악세사리] RimWorld Apparel로 정의된 액세서리 Def를 의류 적용 대상으로 포함.
+- [확장/텍스처 풀] 의류와 무기 원본을 같은 프리셋 풀에 저장하되, 컴포넌트 종류에 맞는 원본만 선택.
+- [개선/재추첨] 기존 의상과 무기를 맵, 폰 소지품 및 컨테이너에서 재귀 검색하고 대상별 할당 프리셋을 사용.
+- [개선/UI] 텍스처 풀 선택 상태를 드롭다운에서 라디오 옵션으로 변경하고 선택 표시를 왼쪽에 배치.
+- [문서] 적용 대상 탭, 자동 컴포넌트 삽입, 외부 무기 컴포넌트 XML 사용법을 About 및 한국어/영어 가이드에 추가.
+
 v0.4.67
 - [추가/외부 의상 연동] 공개 RandomTextureCompProperties 컴포넌트를 다른 의상 ThingDef에 추가해 랜덤 텍스처 기능을 사용할 수 있도록 렌더 패치 대상을 DefName이 아닌 컴포넌트 존재 기준으로 확장.
 - [수정/기존 의상 재추첨] 현재 불러온 모든 맵에서 ThingRequestGroup.Apparel을 재귀 검색해 RandomTextureComp가 붙은 외부 모드 의상도 기존 아이템 재추첨에 포함.

@@ -27,37 +27,43 @@
 [한국어]
 Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Framework가 필수 의존성입니다. 랜덤 텍스처 풀, 의류 Def, 전용 레이어, 저장고 카테고리 및 전용 재봉 작업대는 이 모드가 자체적으로 소유합니다. 스탯 및 제작 작업대 설정은 Framework 공통 UI와 프리셋 시스템을 사용합니다.
 
-랜덤 텍스처 관리창은 Mod Options에서 직접 열 수 있습니다. 확장된 창에 체형과 방향 미리보기, 왼쪽 모드 목록, 가운데 의류 타일, 오른쪽 착용 레이어 필터를 표시합니다. 타일 선택과 전체 추가/제외는 임시 편집이며 적용을 눌러야 저장됩니다. 취소하거나 창을 닫으면 변경을 버립니다.
+랜덤 텍스처 관리창은 Mod Options에서 직접 열 수 있습니다. 텍스처 풀에는 의류와 무기 원본을 함께 등록할 수 있으며, 각 컴포넌트는 자신의 장비 종류와 호환되는 원본만 선택합니다. 체형과 방향 미리보기, 모드별 목록, 착용 레이어 필터를 제공합니다. 타일 선택과 전체 추가/제외는 임시 편집이며 적용을 눌러야 저장됩니다. 취소하거나 창을 닫으면 변경을 버립니다.
 
-의류 설정 및 프리셋 창은 Framework의 공통 Equipment Settings UI를 사용합니다. 기본 스탯, 착용 스탯 배율, 착용 스탯 오프셋과 레시피 작업대를 설정할 수 있습니다. 여러 프리셋을 만들고 랜덤 의류 Def에 연결할 수 있습니다.
+의류 설정 및 프리셋 창은 Framework의 공통 Equipment Settings UI를 사용합니다. 적용 대상 탭에서 다른 모드의 의류와 악세사리, 무기 Def를 프리셋에 연결할 수 있습니다. 연결된 Apparel Def에는 RandomTextureComp가, 무기 Def에는 RandomTextureWeaponComp가 자동 삽입됩니다. 기본 스탯, 착용 스탯 배율, 착용 스탯 오프셋과 레시피 작업대 설정은 기존 랜덤 의류 템플릿 Def에 계속 적용됩니다.
 
-각 랜덤 의류 아이템은 생성 시 원본 의상 DefName을 저장합니다. 착용 렌더 노드의 네 방향 그래픽과 바닥 및 인벤토리 그래픽에 동일한 원본 텍스처를 표시합니다. 기존 의상 텍스처 변경 명령은 착용 중인 폰의 렌더 캐시도 갱신합니다. 텍스처 풀 변경은 기존 아이템에 자동 적용되지 않습니다.
+각 컴포넌트 적용 아이템은 생성 시 원본 DefName을 저장합니다. Apparel은 착용 렌더 노드의 네 방향 그래픽과 아이템 그래픽을, 무기는 바닥·인벤토리·폰 장착 그래픽을 원본 Def의 GraphicData를 이용해 표시합니다. 기존 장비 재추첨 명령은 착용 중인 폰의 의류 렌더 캐시도 갱신합니다. 텍스처 풀 변경은 기존 아이템에 자동 적용되지 않습니다.
 
 Lilly-Clothes와 함께 설치하면 Lilly-Clothes 의류 프리셋 관리 창에도 텍스처 풀 탭이 선택적으로 표시됩니다. 이 통합은 편의 기능이며 랜덤 의류 Def, 스탯, 제작 설정 및 프리셋을 Lilly-Clothes에 위임하지 않습니다.
 
-[다른 의상 모드의 컴포넌트 연동]
-다른 의상 모드의 Apparel ThingDef에 아래 컴포넌트를 추가하면 해당 의상도 랜덤 텍스처 기능을 사용할 수 있습니다. 외부 모드는 Lilly.RandomApparel을 필수 의존성으로 등록하고 이 모드 이후에 로드해야 합니다.
+[외부 장비 모드의 컴포넌트 연동]
+외부 의상 또는 무기 모드는 해당 ThingDef의 기존 comps 목록에 다음 컴포넌트를 추가해 랜덤 텍스처 기능을 활성화할 수 있습니다. 외부 모드는 Lilly.RandomApparel을 필수 의존성으로 등록하고 이 모드 이후에 로드해야 합니다.
+
+Apparel 및 악세사리:
 <comps>
   <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
 </comps>
-컴포넌트가 붙은 의상은 현재 활성 Random-Apparel 프리셋의 텍스처 풀에서 원본 의상 Def를 선택해 아이템별로 저장합니다. 기존 의상의 레이어, 신체 부위 적용 범위, 스탯 및 제작 설정은 유지하고 착용 네 방향 그래픽과 아이템 그래픽만 원본 텍스처로 대체합니다. 외부 의상도 같은 텍스처 풀을 공유하며, 기존 아이템은 Mod Options에서 다시 추첨할 수 있습니다.
+
+무기:
+<comps>
+  <li Class="Lilly.RandomApparel.RandomTextureWeaponCompProperties" />
+</comps>
+
+기존 Def에 comps 목록이 이미 있으면 새 comps 블록을 중복으로 만들지 말고 그 안에 li만 추가합니다. 적용 대상 탭에서 프리셋에 연결된 Def에는 해당 종류의 컴포넌트가 자동 삽입됩니다. 명시적으로 XML 컴포넌트를 추가한 외부 Def는 활성 프리셋을 공유하며, 적용 대상 탭으로 연결한 Def는 해당 프리셋의 텍스처 풀을 사용합니다. 의류 컴포넌트는 Apparel 원본만, 무기 컴포넌트는 Weapon 원본만 선택합니다. 악세사리는 RimWorld의 Apparel Def로 등록된 경우 의류 컴포넌트로 처리됩니다.
+
 [English]
-Lilly Random Apparel adds random apparel for RimWorld 1.7. Lilly Framework is a required dependency. This mod owns its random texture pool, apparel Def, dedicated layer, storage category, and tailoring bench. Common stat and recipe-worktable settings use Framework UI and presets.
+External apparel or weapon mods can add the matching component to an existing ThingDef comps list. The consumer mod must declare Lilly.RandomApparel as a required dependency and load after this mod.
 
-The enlarged texture manager opens directly from Mod Options. It shows body-type and direction previews, a mod list on the left, apparel tiles in the center, and a worn-layer filter on the right. Tile clicks and bulk add/remove actions edit a temporary working list. Changes are saved only when Apply is pressed; Cancel or closing the window discards pending edits.
-
-The Apparel Settings and Presets window uses the Framework common Equipment Settings UI. It manages Stat Bases, Equipped Stat Factors, Equipped Stat Offsets, and recipe worktables. Multiple presets can be created and assigned to this mod's random apparel Def.
-
-Each random apparel item stores its selected source apparel DefName when created. Its four directional worn textures and its ground and inventory graphics use that same source. Re-rolling existing apparel also invalidates the render cache of pawns currently wearing changed items. Texture-pool edits do not automatically alter existing items.
-
-When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally expose the texture-pool manager as a convenience tab. Random apparel Defs, stats, crafting settings, and presets remain owned by this mod.
-
-[External apparel component integration]
-Other apparel mods can opt their Apparel ThingDefs into this random texture system by adding the component below. The external mod must declare Lilly.RandomApparel as a required dependency and load after this mod.
+Apparel and accessories:
 <comps>
   <li Class="Lilly.RandomApparel.RandomTextureCompProperties" />
 </comps>
-Each component-enabled item selects and saves a source apparel Def from the active Random-Apparel preset's texture pool. The target apparel keeps its own layers, body-part coverage, stats, and crafting settings; only its four directional worn graphics and item graphics are replaced. External apparel shares the same texture pool, and existing items can be re-rolled from Mod Options.
+
+Weapons:
+<comps>
+  <li Class="Lilly.RandomApparel.RandomTextureWeaponCompProperties" />
+</comps>
+
+When the ThingDef already has a comps list, add only the li entry and do not create a duplicate comps node. Defs assigned to a preset in the Target Picker receive the corresponding component automatically. Explicitly integrated external Defs share the active preset, while Defs assigned through the picker use their assigned preset's texture pool. The apparel component selects only apparel sources and the weapon component selects only weapon sources. Accessories registered by RimWorld as Apparel use the apparel component.
 [저작권 및 라이선스]
 저작권자: Copyright (C) 2026 Lilly
 라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
@@ -75,5 +81,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.4.67</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.4.68</modVersion>
 </ModMetaData>

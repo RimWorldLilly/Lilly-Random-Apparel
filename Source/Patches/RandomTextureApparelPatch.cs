@@ -18,6 +18,8 @@ internal static class RandomTextureApparelWornGraphicPatch
             return true;
 
         RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
+        if (comp == null || !comp.IsActive)
+            return true;
         ThingDef sourceDef = comp?.SelectedSourceDef;
         string sourceName = comp?.SelectedSourceDefName;
         string path = RandomTextureGraphicUtility.GetWornTexturePath(sourceDef, bodyType);
@@ -70,11 +72,11 @@ internal static class RandomTextureApparelRenderNodeGraphicPatch
         ref IEnumerable<Graphic> __result)
     {
         Apparel apparel = __instance?.apparel;
-        if (apparel?.TryGetComp<RandomTextureComp>() == null)
+        RandomTextureComp comp = apparel?.TryGetComp<RandomTextureComp>();
+        if (comp == null || !comp.IsActive)
             return;
 
         string previousPath = RandomTextureRenderTrace.DescribePaths(__result);
-        RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
         ThingDef sourceDef = comp?.SelectedSourceDef;
         if (!RandomTextureComp.IsCompatibleSource(sourceDef))
         {
@@ -117,8 +119,10 @@ internal static class RandomTextureRenderNodeCacheTracePatch
     private static void Prefix(PawnRenderNode __instance, out bool __state)
     {
         __state = false;
-        if (__instance is not PawnRenderNode_Apparel node
-            || node.apparel?.TryGetComp<RandomTextureComp>() == null)
+        if (__instance is not PawnRenderNode_Apparel node)
+            return;
+        RandomTextureComp comp = node.apparel?.TryGetComp<RandomTextureComp>();
+        if (comp == null || !comp.IsActive)
             return;
 
         bool initialized = InitializedField != null
@@ -135,39 +139,57 @@ internal static class RandomTextureRenderNodeCacheTracePatch
     }
 }
 
-// Thing.Graphic is used for ground, inventory and several item-icon paths.
+// Thing.Graphic is used for ground, inventory, and held-weapon graphics.
 [HarmonyPatch(typeof(Thing), nameof(Thing.Graphic), MethodType.Getter)]
 internal static class RandomTextureApparelItemGraphicPatch
 {
     [HarmonyPostfix]
     private static void Postfix(Thing __instance, ref Graphic __result)
     {
-        if (__instance is not Apparel apparel
-            || apparel.TryGetComp<RandomTextureComp>() == null)
+        if (__instance is Apparel apparel)
+        {
+            RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
+            if (comp == null || !comp.IsActive)
+                return;
+
+            ThingDef sourceDef = comp.SelectedSourceDef;
+            if (!RandomTextureComp.IsCompatibleSource(sourceDef))
+            {
+                RandomTextureRenderTrace.LogItemGraphic(
+                    apparel, comp.SelectedSourceDefName, null, false,
+                    "No compatible saved apparel source Def");
+                return;
+            }
+
+            Graphic graphic = RandomTextureGraphicUtility.GetItemGraphic(apparel, sourceDef);
+            if (graphic != null)
+            {
+                __result = graphic;
+                RandomTextureRenderTrace.LogItemGraphic(
+                    apparel, sourceDef.defName, graphic.path, true, "Thing.Graphic Postfix");
+            }
+            else
+            {
+                RandomTextureRenderTrace.LogItemGraphic(
+                    apparel, sourceDef.defName, null, false, "GetItemGraphic returned null");
+            }
+
+            return;
+        }
+
+        if (__instance is not ThingWithComps weapon)
             return;
 
-        RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
-        ThingDef sourceDef = comp?.SelectedSourceDef;
-        if (!RandomTextureComp.IsCompatibleSource(sourceDef))
-        {
-            RandomTextureRenderTrace.LogItemGraphic(
-                apparel, comp?.SelectedSourceDefName, null, false,
-                comp == null ? "RandomTextureComp missing" : "No compatible saved source Def");
+        RandomTextureWeaponComp weaponComp = weapon.TryGetComp<RandomTextureWeaponComp>();
+        if (weaponComp == null || !weaponComp.IsActive)
             return;
-        }
 
-        Graphic graphic = RandomTextureGraphicUtility.GetItemGraphic(apparel, sourceDef);
-        if (graphic != null)
-        {
-            __result = graphic;
-            RandomTextureRenderTrace.LogItemGraphic(
-                apparel, sourceDef.defName, graphic.path, true, "Thing.Graphic Postfix");
-        }
-        else
-        {
-            RandomTextureRenderTrace.LogItemGraphic(
-                apparel, sourceDef.defName, null, false,
-                "GetItemGraphic returned null");
-        }
+        ThingDef weaponSource = weaponComp.SelectedSourceDef;
+        if (!RandomTextureWeaponComp.IsCompatibleSource(weaponSource))
+            return;
+
+        Graphic weaponGraphic = RandomTextureGraphicUtility.GetWeaponGraphic(weapon, weaponSource);
+        if (weaponGraphic != null)
+            __result = weaponGraphic;
     }
 }

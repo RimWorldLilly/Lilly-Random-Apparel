@@ -409,24 +409,24 @@ public static class RandomApparelSettingsTabProvider
 
     private static void DrawDirectionalPreview(ThingDef def, Rect rect)
     {
-        string path = RandomTextureGraphicUtility.GetWornTexturePath(def, GetSelectedBodyType());
-        if (!string.IsNullOrWhiteSpace(path))
+        try
         {
-            try
+            Graphic graphic = RandomTextureComp.IsCompatibleSource(def)
+                ? GraphicDatabase.Get<Graphic_Multi>(
+                    RandomTextureGraphicUtility.GetWornTexturePath(def, GetSelectedBodyType()),
+                    ShaderDatabase.Cutout, def.graphicData.drawSize, Color.white)
+                : def?.graphicData?.Graphic;
+
+            Texture texture = graphic?.MatAt(previewDirection)?.mainTexture;
+            if (texture != null)
             {
-                Graphic graphic = GraphicDatabase.Get<Graphic_Multi>(
-                    path, ShaderDatabase.Cutout, def.graphicData.drawSize, Color.white);
-                Texture texture = graphic.MatAt(previewDirection)?.mainTexture;
-                if (texture != null)
-                {
-                    Widgets.DrawTextureFitted(rect, texture, 1f);
-                    return;
-                }
+                Widgets.DrawTextureFitted(rect, texture, 1f);
+                return;
             }
-            catch (Exception)
-            {
-                // Fall back to the source Def icon when a graphic uses an unsupported class.
-            }
+        }
+        catch (Exception)
+        {
+            // Fall back to the source Def icon when a graphic uses an unsupported class.
         }
 
         Widgets.DefIcon(rect, def, null, 1f, null, true);
@@ -546,7 +546,8 @@ public static class RandomApparelSettingsTabProvider
     private static List<ThingDef> GetAllApparel()
     {
         return cachedAllApparel ??= DefDatabase<ThingDef>.AllDefsListForReading
-            .Where(RandomTextureComp.IsCompatibleSource)
+            .Where(def => RandomTextureComp.IsCompatibleSource(def)
+                || RandomTextureWeaponComp.IsCompatibleSource(def))
             .OrderBy(GetModName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(def => def.defName, StringComparer.Ordinal)

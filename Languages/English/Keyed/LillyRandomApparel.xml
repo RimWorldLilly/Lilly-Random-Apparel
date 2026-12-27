@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LillyRandomApparel_SettingsCategory>Random Apparel</LillyRandomApparel_SettingsCategory>
-  <LillyRandomApparel_SettingsHint>Manage stats, recipe worktables, and per-preset texture pools in the Lilly Framework preset window.</LillyRandomApparel_SettingsHint>
+  <LillyRandomApparel_SettingsHint>Manage target assignments, stats, recipe worktables, and per-preset texture pools in the Lilly Framework preset window. Apparel, accessories, and weapons can be assigned.</LillyRandomApparel_SettingsHint>
   <LillyRandomApparel_TabTitle>Random Apparel Texture</LillyRandomApparel_TabTitle>
   <LillyRandomApparel_OpenEquipmentSettings>Apparel settings and presets</LillyRandomApparel_OpenEquipmentSettings>
   <LillyRandomApparel_FrameworkSettingsTitle>Random Apparel Settings</LillyRandomApparel_FrameworkSettingsTitle>
@@ -32,13 +32,13 @@
   <LillyRandomApparel_PoolDisabled>Not in random pool · click to add</LillyRandomApparel_PoolDisabled>
   <LillyRandomApparel_AddVisible>Add all visible</LillyRandomApparel_AddVisible>
   <LillyRandomApparel_RemoveVisible>Remove all visible</LillyRandomApparel_RemoveVisible>
-  <LillyRandomApparel_NoApparel>No compatible apparel is available in the selected mod.</LillyRandomApparel_NoApparel>
+  <LillyRandomApparel_NoApparel>No compatible apparel or weapon texture sources are available in the selected mod.</LillyRandomApparel_NoApparel>
   <LillyRandomApparel_SettingsUnavailable>Random apparel settings are unavailable.</LillyRandomApparel_SettingsUnavailable>
-  <LillyRandomApparel_RerollExistingApparel>Change textures of existing component-enabled apparel</LillyRandomApparel_RerollExistingApparel>
-  <LillyRandomApparel_RerollRequiresLoadedGame>A saved game must be loaded before existing apparel textures can be changed.</LillyRandomApparel_RerollRequiresLoadedGame>
-  <LillyRandomApparel_NoExistingApparel>No apparel with the RandomTextureComp component was found on the currently loaded maps.</LillyRandomApparel_NoExistingApparel>
-  <LillyRandomApparel_NoAvailableTextureSources>The active preset has no compatible texture sources.</LillyRandomApparel_NoAvailableTextureSources>
-  <LillyRandomApparel_RerollTitle>Change Existing Random-Texture Apparel</LillyRandomApparel_RerollTitle>
-  <LillyRandomApparel_RerollConfirmation>Re-select source textures for {0} component-enabled apparel items on all currently loaded maps using the active preset's texture pool. This includes apparel worn or carried by pawns and apparel stored in containers. Existing selections cannot be restored. Continue?</LillyRandomApparel_RerollConfirmation>
-  <LillyRandomApparel_RerollResult>Changed source textures for {0} existing component-enabled apparel items. {1} items kept their current source because no different compatible source was available.</LillyRandomApparel_RerollResult>
+  <LillyRandomApparel_RerollExistingApparel>Re-roll existing random-texture equipment</LillyRandomApparel_RerollExistingApparel>
+  <LillyRandomApparel_RerollRequiresLoadedGame>A saved game must be loaded before existing equipment textures can be changed.</LillyRandomApparel_RerollRequiresLoadedGame>
+  <LillyRandomApparel_NoExistingApparel>No apparel or weapon with a random-texture component was found on the currently loaded maps.</LillyRandomApparel_NoExistingApparel>
+  <LillyRandomApparel_NoAvailableTextureSources>No compatible apparel or weapon texture sources were found in the saved presets.</LillyRandomApparel_NoAvailableTextureSources>
+  <LillyRandomApparel_RerollTitle>Re-roll Existing Random-Texture Equipment</LillyRandomApparel_RerollTitle>
+  <LillyRandomApparel_RerollConfirmation>Re-select source textures for {0} component-enabled apparel and weapon items on all currently loaded maps using each target's assigned preset pool. This includes apparel worn or carried by pawns, weapons carried by pawns, and items stored in containers. Existing selections cannot be restored. Continue?</LillyRandomApparel_RerollConfirmation>
+  <LillyRandomApparel_RerollResult>Changed source textures for {0} existing component-enabled equipment items. {1} items kept their current source because no different compatible source was available.</LillyRandomApparel_RerollResult>
 </LanguageData>

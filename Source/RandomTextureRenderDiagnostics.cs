@@ -11,7 +11,8 @@ internal static class RandomTextureRenderDiagnostics
 
     public static bool HasRandomTextureComponent(Apparel apparel)
     {
-        return apparel?.TryGetComp<RandomTextureComp>() != null;
+        RandomTextureComp comp = apparel?.TryGetComp<RandomTextureComp>();
+        return comp != null && comp.IsActive;
     }
 
     public static void LogOnce(
