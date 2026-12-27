@@ -28,7 +28,6 @@ public sealed class LillyRandomApparelMod : Mod
 
     public override void DoSettingsWindowContents(UnityEngine.Rect inRect)
     {
-        Settings.EnsureDefaults();
         const float gap = 8f;
         const float buttonHeight = 34f;
         float halfWidth = (inRect.width - gap) * 0.5f;
