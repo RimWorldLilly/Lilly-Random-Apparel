@@ -54,7 +54,7 @@ internal static class RandomTextureRenderTrace
             return;
         }
 
-        Patches info = Harmony.GetPatchInfo(target);
+        HarmonyLib.Patches info = Harmony.GetPatchInfo(target);
         IEnumerable<Patch> patches = expectedKind == "prefix"
             ? info?.Prefixes
             : info?.Postfixes;
