@@ -33,7 +33,6 @@ public static class RandomApparelSettingsTabProvider
             return;
         }
 
-        settings.EnsureDefaults();
         Rect content = rect.ContractedBy(4f);
         DrawPreviewControls(new Rect(content.x, content.y, content.width, 30f));
 
