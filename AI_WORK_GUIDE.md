@@ -32,6 +32,7 @@
 
 - Own the abstract apparel base and dedicated LillyRandomApparel_TailoringBench Def.
 - Keep the workbench manual, unpowered, 1x1, bill-enabled, and linkable to Tool Cabinets.
+- The host implements IEquipmentSettingsWorktableProvider and explicitly supplies LillyRandomApparel_TailoringBench to the Framework Recipe Worktables selector.
 - The Framework Recipe Worktables tab controls recipeMaker.recipeUsers for this mod's apparel Def.
 - Do not add global or per-workbench BillStack registration/removal buttons or gizmos.
 - Framework worktable selection changes valid recipe users and implied recipes only; it must not bulk-mutate existing BillStacks.

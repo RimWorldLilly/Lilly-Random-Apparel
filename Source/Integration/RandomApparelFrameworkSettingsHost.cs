@@ -11,7 +11,8 @@ using Verse;
 namespace Lilly.RandomApparel;
 
 internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPresetHostBase,
-    IEquipmentSettingsWindowLifecycleHost
+    IEquipmentSettingsWindowLifecycleHost,
+    IEquipmentSettingsWorktableProvider
 {
     private List<string> workingTexturePool;
     private string workingTexturePoolPresetId;
@@ -33,6 +34,14 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
     public override EquipmentSettingsFeatures EnabledFeatures =>
         EquipmentSettingsFeatures.Stats
         | EquipmentSettingsFeatures.RecipeWorktables;
+
+    public IEnumerable<ThingDef> GetAdditionalWorktables()
+    {
+        ThingDef bench = DefDatabase<ThingDef>.GetNamedSilentFail(
+            "LillyRandomApparel_TailoringBench");
+        if (bench != null && bench.IsWorkTable)
+            yield return bench;
+    }
 
     public override IEnumerable<EquipmentSettingsTab> GetCustomTabs()
     {

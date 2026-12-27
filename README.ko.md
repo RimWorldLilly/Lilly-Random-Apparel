@@ -34,6 +34,7 @@ Mod Options의 **의류 설정 및 프리셋**을 누르면 Lilly Framework의 �
 ## 제작
 
 - 전용 작업대 Def: LillyRandomApparel_TailoringBench
+- Lilly Framework의 IEquipmentSettingsWorktableProvider를 통해 전용 작업대를 레시피 작업대 선택 목록에 명시적으로 제공합니다.
 - 전용 레이어: LillyRandomApparel_Layer_Outer
 - 전용 저장고 카테고리: LillyRandomApparel_PresetCategory
 - 기존 랜덤 의류 DefName LillyClothes_RandomTextureApparel은 세이브 호환을 위해 유지합니다.

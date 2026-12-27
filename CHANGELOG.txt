@@ -1,3 +1,7 @@
+v0.2.4
+- [수정/작업대] LillyRandomApparel_TailoringBench를 Framework의 호스트 전용 작업대 공급 API로 명시 제공.
+- [문서] 전용 재봉 작업대가 Recipe Worktables 선택 목록에 포함되는 방식 기록.
+
 v0.2.3
 - [UI] Framework 프리셋 창에 텍스처 풀 커스텀 탭을 추가하고 별도 텍스처 풀 창 제거.
 - [프리셋] 텍스처 풀을 프리셋별로 저장하고 기존 전역 풀을 기본 프리셋으로 1회 이전.

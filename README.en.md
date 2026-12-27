@@ -34,6 +34,7 @@ Existing standalone stat settings are migrated once into the default preset. Ena
 
 - Dedicated workbench Def: LillyRandomApparel_TailoringBench
 - Dedicated apparel layer: LillyRandomApparel_Layer_Outer
+- The mod explicitly supplies its dedicated tailoring bench to the Framework worktable selector through IEquipmentSettingsWorktableProvider.
 - Dedicated storage category: LillyRandomApparel_PresetCategory
 - The legacy random apparel DefName LillyClothes_RandomTextureApparel is retained for save compatibility.
 - The dedicated tailoring bench is the default recipe user. Add or change worktables in the Framework's Recipe Worktables tab.
