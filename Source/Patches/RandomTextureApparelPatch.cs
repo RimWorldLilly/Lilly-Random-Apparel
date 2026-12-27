@@ -143,7 +143,7 @@ internal static class RandomTextureApparelItemGraphicPatch
     private static void Postfix(Thing __instance, ref Graphic __result)
     {
         if (__instance is not Apparel apparel
-            || apparel.def?.defName != RandomTextureRenderTrace.RandomApparelDefName)
+            || apparel.TryGetComp<RandomTextureComp>() == null)
             return;
 
         RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
