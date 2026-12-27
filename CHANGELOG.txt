@@ -1,12 +1,8 @@
 v0.3.54
-- [진단] 랜덤 의류 착용 렌더, 아이템 아이콘, Harmony 패치 설치 여부를 추적하는 1회성 로그 추가. 선택 원본 DefName, 체형, 실제 해석 텍스처 경로, 패치 적용 여부를 기록.
-- [추적] Layer Manager 등 외부 모드의 의류 정렬/렌더 캐시 갱신 뒤에도 Random-Apparel 렌더 경로가 적용되는지 구분할 수 있도록 단계별 로그 추가.
-
-v0.3.54
 - [빌드 수정] 진단 코드의 HarmonyLib.Patches 타입을 완전 수식해 프로젝트 네임스페이스와의 이름 충돌 해결.
 - [수정/렌더링 우선순위] RimWorld 1.7 PawnRenderNode_Apparel.GraphicsFor를 최후 우선순위 Postfix로 변경해 다른 모드의 Prefix/Postfix 실행 후에도 아이템별 저장 원본 텍스처가 최종 결과가 되도록 수정.
 - [진단/렌더 추적] 시작 시 Harmony 패치 등록 여부와 같은 대상 메서드의 외부 패치 소유자를 출력하고, WORN_RENDER 및 RENDER_CACHE 로그로 실제 반환 경로와 폰 렌더 캐시 저장 경로를 비교.
-- [진단/아이콘 추적] Thing.Graphic 적용 여부도 ITEM_GRAPHIC 로그로 분리 기록. 매 프레임 로그를 피하고 그래픽 생성/캐시 재생성 시점만 기록.
+- [진단/아이콘 추적] Thing.Graphic 적용 여부도 ITEM_GRAPHIC 로그로 분리 기록. ApparelGraphicRecordGetter Prefix에 WORN_GETTER_APPLIED/SKIP 로그를 추가해 레거시 경로도 별도로 확인. 매 프레임 로그를 피하고 그래픽 생성/캐시 재생성 시점만 기록.
 
 v0.3.53
 - [수정/빌드] 기존 의상 재추첨 처리의 Apparel 타입 참조에 RimWorld 네임스페이스를 추가해 컴파일 오류 수정.

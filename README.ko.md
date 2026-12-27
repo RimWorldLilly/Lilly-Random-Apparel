@@ -44,13 +44,11 @@ Mod Options의 **의류 설정 및 프리셋**을 누르면 Lilly Framework의 �
 
 ## 텍스처 렌더링
 
-각 랜덤 의류 아이템은 생성 시 선택한 원본 의상 DefName을 개별 저장합니다. 폰 착용 렌더와 바닥 및 인벤토리 아이콘은 이 선택값을 함께 사용합니다. 기존 의상 텍스쳐 변경 명령을 실행하면 착용 중인 폰의 렌더 캐시도 갱신합니다. 텍스처 풀 변경만으로는 기존 선택이 자동 변경되지 않습니다.
-
-로그의 `[Lilly Random Apparel][Trace]` 항목으로 Harmony 패치 설치 여부와 실제 렌더 단계의 선택 원본 DefName, 체형, 해석 텍스처 경로를 확인할 수 있습니다. `WORN_GETTER_APPLIED` 또는 `RENDER_NODE_APPLIED`가 착용 텍스처 적용을 의미하며, `*_SKIP` 또는 `*_TARGET_MISSING`은 적용되지 않은 원인을 나타냅니다. 같은 아이템/원본/경로 조합은 로그가 반복되지 않도록 1회만 기록합니다.
+각 랜덤 의류 아이템은 생성 시 선택한 원본 의상 DefName을 개별 저장합니다. 폰 착용 렌더 노드의 네 방향 텍스처와 바닥 및 인벤토리 아이콘은 이 선택값을 함께 사용합니다. 기존 의상 텍스쳐 변경 명령을 실행하면 착용 중인 폰의 렌더 캐시도 갱신합니다. 텍스처 풀 변경만으로는 기존 선택이 자동 변경되지 않습니다.
 
 ## 렌더링 진단 로그
 
-게임 시작 시 `[Lilly Random Apparel][TextureTrace] PATCH_TARGET` 로그에 RimWorld 1.7 렌더 노드 대상 메서드의 패치 등록 여부와 같은 메서드에 등록된 다른 Harmony 패치 소유자가 기록됩니다. 랜덤 의류의 렌더 캐시가 재생성될 때 `WORN_RENDER APPLIED`는 실제 반환 경로를, `RENDER_CACHE MATCH`는 PawnRenderNode에 최종 저장된 그래픽 경로를 확인합니다. `RENDER_CACHE MISMATCH`는 선택 원본 경로와 캐시된 그래픽 경로가 다르다는 경고입니다. 바닥/인벤토리 아이콘은 `ITEM_GRAPHIC` 로그로 별도 추적합니다. 이 로그는 매 프레임이 아니라 의류 그래픽 생성 또는 렌더 캐시 재생성 시점에만 기록됩니다.
+게임 시작 시 `[Lilly Random Apparel][TextureTrace] PATCH_TARGET` 로그에 RimWorld 1.7 렌더 노드 대상 메서드의 패치 등록 여부와 같은 메서드에 등록된 다른 Harmony 패치 소유자가 기록됩니다. 랜덤 의류의 렌더 캐시가 재생성될 때 `WORN_RENDER APPLIED`는 실제 반환 경로를, `RENDER_CACHE MATCH`는 PawnRenderNode에 최종 저장된 그래픽 경로를 확인합니다. `RENDER_CACHE MISMATCH`는 선택 원본 경로와 캐시된 그래픽 경로가 다르다는 경고입니다. 바닥/인벤토리 아이콘은 `ITEM_GRAPHIC` 로그로 별도 추적합니다. `WORN_GETTER_APPLIED`는 기존 ApparelGraphicRecord 경로에서 Random-Apparel Prefix가 실제 레코드를 대체했음을 뜻하고, `WORN_GETTER_SKIP`은 선택된 원본 Def가 없거나 호환되지 않아 바닐라 경로를 허용했음을 뜻합니다. 이 로그는 매 프레임이 아니라 의류 그래픽 생성 또는 렌더 캐시 재생성 시점에만 기록됩니다.
 
 `Lilly-Apparel-Layer-Manager`가 레이어 순서를 적용하면 폰 의류 정렬과 렌더 트리가 갱신됩니다. 이 모드는 갱신 이후에도 아이템에 저장된 원본 텍스처가 최종 그래픽이 되도록 렌더 노드 Postfix를 마지막 우선순위로 적용합니다.
 

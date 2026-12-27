@@ -75,5 +75,5 @@
 - Reference Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0, and Lilly.Framework.dll.
 - Build paths must be relative to the mod root. Do not hardcode a drive letter.
 - Check out Lilly-Framework and build against its current Assemblies/Lilly.Framework.dll.
-- Use RimWorld/Harmony/RimWorks logging. Avoid per-frame/per-draw spam. RandomTextureRenderDiagnostics may write one trace line per item, source Def, body type, path, and stage to verify actual worn/item graphic routing. Startup logs must verify Harmony prefixes on the worn getter, PawnRenderNode_Apparel.GraphicsFor, and Thing.Graphic targets.
+- Use RimWorld/Harmony/RimWorks logging. Avoid per-frame/per-draw spam. RandomTextureRenderDiagnostics writes a single diagnostic line per random apparel item/source/path on the legacy ApparelGraphicRecordGetter path. RandomTextureRenderTrace is authoritative for Harmony patch owners, final PawnRenderNode_Apparel.GraphicsFor output, the actual cached node Graphics after EnsureInitialized, and Thing.Graphic item icons. Never replace the last-priority GraphicsFor Postfix with a Prefix.
 - Report compilation, generated DLL commit, and in-game runtime verification as distinct states.
