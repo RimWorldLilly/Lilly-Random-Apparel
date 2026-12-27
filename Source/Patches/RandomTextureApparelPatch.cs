@@ -14,17 +14,36 @@ internal static class RandomTextureApparelWornGraphicPatch
     private static bool Prefix(Apparel apparel, BodyTypeDef bodyType,
         ref ApparelGraphicRecord rec, ref bool __result)
     {
-        RandomTextureComp comp = apparel?.TryGetComp<RandomTextureComp>();
-        ThingDef sourceDef = comp?.SelectedSourceDef;
-        if (!RandomTextureComp.IsCompatibleSource(sourceDef))
+        if (!RandomTextureRenderDiagnostics.IsRandomApparel(apparel))
             return true;
+
+        RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
+        ThingDef sourceDef = comp?.SelectedSourceDef;
+        string sourceName = comp?.SelectedSourceDefName;
+        string path = RandomTextureGraphicUtility.GetWornTexturePath(sourceDef, bodyType);
+
+        if (!RandomTextureComp.IsCompatibleSource(sourceDef))
+        {
+            RandomTextureRenderDiagnostics.LogOnce(
+                "WORN_GETTER_SKIP", apparel, sourceName, path, bodyType?.defName,
+                "No compatible selected source; vanilla getter allowed.");
+            return true;
+        }
 
         Graphic graphic = RandomTextureGraphicUtility.GetWornGraphic(apparel, sourceDef, bodyType);
         if (graphic == null)
+        {
+            RandomTextureRenderDiagnostics.LogOnce(
+                "WORN_GETTER_GRAPHIC_NULL", apparel, sourceName, path, bodyType?.defName,
+                "Selected source resolved, but worn Graphic creation returned null; vanilla getter allowed.");
             return true;
+        }
 
         rec = new ApparelGraphicRecord(graphic, apparel);
         __result = true;
+        RandomTextureRenderDiagnostics.LogOnce(
+            "WORN_GETTER_APPLIED", apparel, sourceName, path, bodyType?.defName,
+            "Random-Apparel Prefix assigned the ApparelGraphicRecord and skipped vanilla getter.");
         return false;
     }
 }
