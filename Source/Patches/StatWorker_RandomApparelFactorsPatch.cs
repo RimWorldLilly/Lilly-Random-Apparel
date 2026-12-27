@@ -25,8 +25,10 @@ internal static class StatWorker_RandomApparelFactorsPatch
 
             RandomApparelStatFactorsExtension extension =
                 apparel.def.GetModExtension<RandomApparelStatFactorsExtension>();
-            foreach (StatModifier modifier in extension?.statFactors
-                ?? System.Array.Empty<StatModifier>())
+            if (extension?.statFactors == null)
+                continue;
+
+            foreach (StatModifier modifier in extension.statFactors)
             {
                 if (modifier != null && modifier.stat == ___stat)
                     __result *= modifier.value;
