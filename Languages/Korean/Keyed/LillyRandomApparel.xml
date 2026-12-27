@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LillyRandomApparel_SettingsCategory>랜덤 의류</LillyRandomApparel_SettingsCategory>
-  <LillyRandomApparel_SettingsHint>랜덤 텍스처 풀과 Lilly Framework 공통 의상 설정 및 프리셋을 관리합니다.</LillyRandomApparel_SettingsHint>
+  <LillyRandomApparel_SettingsHint>Lilly Framework 프리셋 창에서 스탯, 제작 작업대 및 프리셋별 텍스처 풀을 관리합니다.</LillyRandomApparel_SettingsHint>
   <LillyRandomApparel_TabTitle>랜덤 의상 텍스처</LillyRandomApparel_TabTitle>
-  <LillyRandomApparel_OpenTexturePool>랜덤 텍스처 풀 관리</LillyRandomApparel_OpenTexturePool>
   <LillyRandomApparel_OpenEquipmentSettings>의류 설정 및 프리셋</LillyRandomApparel_OpenEquipmentSettings>
   <LillyRandomApparel_FrameworkSettingsTitle>랜덤 의류 설정</LillyRandomApparel_FrameworkSettingsTitle>
+  <LillyRandomApparel_TexturePoolTab>텍스처 풀</LillyRandomApparel_TexturePoolTab>
+  <LillyRandomApparel_TexturePoolPresetHint>현재 프리셋: {0} · 텍스처 풀은 프리셋별로 저장됩니다.</LillyRandomApparel_TexturePoolPresetHint>
   <LillyRandomApparel_ApplyChanges>적용</LillyRandomApparel_ApplyChanges>
   <LillyRandomApparel_CancelChanges>취소</LillyRandomApparel_CancelChanges>
   <LillyRandomApparel_LayerFilter>착용 레이어 필터</LillyRandomApparel_LayerFilter>

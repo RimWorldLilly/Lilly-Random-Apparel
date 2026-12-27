@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LillyRandomApparel_SettingsCategory>Random Apparel</LillyRandomApparel_SettingsCategory>
-  <LillyRandomApparel_SettingsHint>Manage the random texture pool and common apparel settings and presets from Lilly Framework.</LillyRandomApparel_SettingsHint>
+  <LillyRandomApparel_SettingsHint>Manage stats, recipe worktables, and per-preset texture pools in the Lilly Framework preset window.</LillyRandomApparel_SettingsHint>
   <LillyRandomApparel_TabTitle>Random Apparel Texture</LillyRandomApparel_TabTitle>
-  <LillyRandomApparel_OpenTexturePool>Manage random texture pool</LillyRandomApparel_OpenTexturePool>
   <LillyRandomApparel_OpenEquipmentSettings>Apparel settings and presets</LillyRandomApparel_OpenEquipmentSettings>
   <LillyRandomApparel_FrameworkSettingsTitle>Random Apparel Settings</LillyRandomApparel_FrameworkSettingsTitle>
+  <LillyRandomApparel_TexturePoolTab>Texture Pool</LillyRandomApparel_TexturePoolTab>
+  <LillyRandomApparel_TexturePoolPresetHint>Active preset: {0} · The texture pool is saved separately per preset.</LillyRandomApparel_TexturePoolPresetHint>
   <LillyRandomApparel_ApplyChanges>Apply</LillyRandomApparel_ApplyChanges>
   <LillyRandomApparel_CancelChanges>Cancel</LillyRandomApparel_CancelChanges>
   <LillyRandomApparel_LayerFilter>Worn layer filter</LillyRandomApparel_LayerFilter>

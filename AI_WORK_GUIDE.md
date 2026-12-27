@@ -5,7 +5,7 @@
 - Target RimWorld 1.7 only.
 - PackageId: Lilly.RandomApparel.
 - Required dependencies: Lilly.Framework and Harmony 3.0. Framework is required at runtime and compile time.
-- This mod owns the random apparel ThingDef, abstract apparel base, apparel layer, storage category, dedicated tailoring bench, random source pool, per-item appearance data, and its own Framework preset library.
+- This mod owns the random apparel ThingDef, abstract apparel base, apparel layer, storage category, dedicated tailoring bench, per-preset random source pools, per-item appearance data, and its own Framework preset library.
 - Optional Lilly-Clothes integration is texture-pool UI only. Lilly-Clothes may wrap RandomApparelSettingsTabProvider.DrawPanel(Rect) through its own Framework custom-tab API.
 - Never use the Lilly-Clothes preset library for this mod's own settings.
 
@@ -38,9 +38,12 @@
 
 ## Texture-pool UI
 
-- RandomApparelSettingsTabProvider.DrawPanel(Rect) renders the live texture-pool UI for the optional Lilly-Clothes tab.
+- RandomApparelSettingsTabProvider.DrawPanel(Rect) renders the active-preset texture-pool UI for the optional Lilly-Clothes tab and saves live changes to that preset.
 - RandomApparelSettingsTabProvider.DrawEditorPanel(Rect, List<string>) renders a caller-owned working list and never saves it.
-- The standalone RandomApparelTexturePoolWindow clones current settings on open. Apply copies the working list to ModSettings; Cancel and close discard pending edits.
+- RandomApparelFrameworkSettingsHost registers the Texture Pool tab after Recipe Worktables with EquipmentSettingsTab(useFrameworkScroll: false).
+- The Framework settings-window lifecycle callbacks create and discard a working copy. Apply stores it in the active preset's texture-pool record; Cancel or closing the window discards pending edits.
+- RandomApparelSettings migrates the legacy global SourceDefNames list into the default Framework preset exactly once. New presets start with a copy of the default preset's pool.
+- The standalone RandomApparelTexturePoolWindow has been removed.
 - Use an enlarged three-pane layout: mod list on the left, apparel tile grid in the center, worn-layer filter on the right.
 - Layer filters are view-only and can select multiple ApparelLayerDefs. An empty selection shows all compatible apparel.
 - Keep the body-type dropdown and four direction buttons on one horizontal top row.
