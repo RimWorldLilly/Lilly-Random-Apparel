@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace Lilly.RandomApparel;
@@ -27,7 +28,49 @@ public sealed class LillyRandomApparelMod : Mod
 
     public override void DoSettingsWindowContents(UnityEngine.Rect inRect)
     {
-        Widgets.Label(inRect, "LillyRandomApparel_SettingsHint".Translate());
+        Settings.EnsureDefaults();
+        const float gap = 8f;
+        const float buttonHeight = 34f;
+        float halfWidth = (inRect.width - gap) * 0.5f;
+
+        UnityEngine.Rect poolRect = new(inRect.x, inRect.y, halfWidth, buttonHeight);
+        UnityEngine.Rect statsRect = new(poolRect.xMax + gap, inRect.y, halfWidth, buttonHeight);
+        if (Widgets.ButtonText(poolRect, "LillyRandomApparel_OpenTexturePool".Translate()))
+            Find.WindowStack.Add(new RandomApparelTexturePoolWindow());
+        if (Widgets.ButtonText(statsRect, "LillyRandomApparel_OpenStatSettings".Translate()))
+            Find.WindowStack.Add(new RandomApparelStatSettingsWindow());
+
+        Widgets.Label(new UnityEngine.Rect(inRect.x, inRect.y + 40f, inRect.width, 40f),
+            "LillyRandomApparel_SettingsHint".Translate());
+
+        float actionY = inRect.y + 88f;
+        UnityEngine.Rect registerRect = new(inRect.x, actionY, inRect.width, buttonHeight);
+        if (Widgets.ButtonText(registerRect, "LillyRandomApparel_RegisterAllRecipes".Translate()))
+        {
+            int recipes = RandomApparelRecipeManager.RegisterAll(
+                out int workbenches, out int bills);
+            Messages.Message(
+                "LillyRandomApparel_RegisterAllResult".Translate(recipes, workbenches, bills),
+                recipes > 0 ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput,
+                false);
+        }
+
+        UnityEngine.Rect removeRect = new(
+            inRect.x, actionY + buttonHeight + 6f, inRect.width, buttonHeight);
+        if (Widgets.ButtonText(removeRect, "LillyRandomApparel_RemoveAllRecipes".Translate()))
+        {
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                "LillyRandomApparel_RemoveAllRecipes".Translate(),
+                () =>
+                {
+                    RandomApparelRecipeManager.RemoveAll(
+                        out int workbenches, out int bills);
+                    Messages.Message(
+                        "LillyRandomApparel_RemoveAllResult".Translate(workbenches, bills),
+                        MessageTypeDefOf.PositiveEvent, false);
+                },
+                true));
+        }
     }
 
     private void InitializeSettings()
@@ -37,6 +80,7 @@ public sealed class LillyRandomApparelMod : Mod
 
         bool changed = false;
         Settings.EnsureDefaults();
+
         if (!Settings.SourceDefNamesInitialized)
         {
             if (TryImportLegacyPool(out List<string> legacyNames))
@@ -69,6 +113,10 @@ public sealed class LillyRandomApparelMod : Mod
                 }
             }
         }
+
+        Settings.EnsureDefaults();
+        RandomApparelStatApplier.ApplyCurrentSettings();
+        RandomApparelRecipeManager.RefreshRecipes();
         if (changed)
             WriteSettings();
     }
@@ -110,5 +158,6 @@ public sealed class LillyRandomApparelMod : Mod
     internal static void SaveSettings()
     {
         Instance?.WriteSettings();
+        RandomApparelStatApplier.ApplyCurrentSettings();
     }
 }
