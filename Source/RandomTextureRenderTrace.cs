@@ -120,7 +120,6 @@ internal static class RandomTextureRenderTrace
             + " apparelDef=" + apparel.def?.defName
             + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>")
             + " pawn=" + (pawn?.LabelShort ?? "<none>")
-            + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>")
             + " sourceDef=" + (sourceDefName ?? "<none>")
             + " bodyType=" + (bodyTypeName ?? "<none>")
             + " previousResult=[" + (previousPath ?? "<null>") + "]"
