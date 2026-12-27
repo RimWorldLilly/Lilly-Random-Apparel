@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LillyRandomApparel_SettingsCategory>Random Apparel</LillyRandomApparel_SettingsCategory>
-  <LillyRandomApparel_SettingsHint>Manage the random texture pool, random apparel stats, and crafting recipes independently in this mod.</LillyRandomApparel_SettingsHint>
+  <LillyRandomApparel_SettingsHint>Manage the random texture pool and common apparel settings and presets from Lilly Framework.</LillyRandomApparel_SettingsHint>
   <LillyRandomApparel_TabTitle>Random Apparel Texture</LillyRandomApparel_TabTitle>
   <LillyRandomApparel_OpenTexturePool>Manage random texture pool</LillyRandomApparel_OpenTexturePool>
-  <LillyRandomApparel_OpenStatSettings>Random apparel stat settings</LillyRandomApparel_OpenStatSettings>
-  <LillyRandomApparel_RegisterAllRecipes>Register recipes at all Random Apparel benches</LillyRandomApparel_RegisterAllRecipes>
-  <LillyRandomApparel_RemoveAllRecipes>Remove Random Apparel recipes from all workbenches</LillyRandomApparel_RemoveAllRecipes>
-  <LillyRandomApparel_ConfirmRemoveAllRecipes>Remove this mod's Random Apparel Bills from all workbenches?</LillyRandomApparel_ConfirmRemoveAllRecipes>
-  <LillyRandomApparel_RegisterAllResult>Registered {0} recipes across {1} workbenches. Added {2} Bills.</LillyRandomApparel_RegisterAllResult>
-  <LillyRandomApparel_RemoveAllResult>Removed {1} Random Apparel Bills from {0} workbenches.</LillyRandomApparel_RemoveAllResult>
-  <LillyRandomApparel_StatSettingsTitle>Random Apparel Stat Settings</LillyRandomApparel_StatSettingsTitle>
-  <LillyRandomApparel_StatBaseTab>Stat Bases</LillyRandomApparel_StatBaseTab>
-  <LillyRandomApparel_StatFactorTab>Equipped Stat Factors</LillyRandomApparel_StatFactorTab>
-  <LillyRandomApparel_StatOffsetTab>Equipped Stat Offsets</LillyRandomApparel_StatOffsetTab>
-  <LillyRandomApparel_ResetStats>Reset current group</LillyRandomApparel_ResetStats>
+  <LillyRandomApparel_OpenEquipmentSettings>Apparel settings and presets</LillyRandomApparel_OpenEquipmentSettings>
+  <LillyRandomApparel_FrameworkSettingsTitle>Random Apparel Settings</LillyRandomApparel_FrameworkSettingsTitle>
+  <LillyRandomApparel_ApplyChanges>Apply</LillyRandomApparel_ApplyChanges>
+  <LillyRandomApparel_CancelChanges>Cancel</LillyRandomApparel_CancelChanges>
+  <LillyRandomApparel_LayerFilter>Worn layer filter</LillyRandomApparel_LayerFilter>
+  <LillyRandomApparel_ShowAllLayers>Show all layers</LillyRandomApparel_ShowAllLayers>
+  <LillyRandomApparel_NoLayers>No available worn layers.</LillyRandomApparel_NoLayers>
+  <LillyRandomApparel_AllLayerFilterActive>Showing all worn layers</LillyRandomApparel_AllLayerFilterActive>
+  <LillyRandomApparel_ActiveLayerFilter>Filtering by {0} selected layer(s)</LillyRandomApparel_ActiveLayerFilter>
   <LillyRandomApparel_BodyType>Body type</LillyRandomApparel_BodyType>
   <LillyRandomApparel_Direction>Direction</LillyRandomApparel_Direction>
   <LillyRandomApparel_North>North</LillyRandomApparel_North>
@@ -31,9 +29,4 @@
   <LillyRandomApparel_RemoveVisible>Remove all visible</LillyRandomApparel_RemoveVisible>
   <LillyRandomApparel_NoApparel>No compatible apparel is available in the selected mod.</LillyRandomApparel_NoApparel>
   <LillyRandomApparel_SettingsUnavailable>Random apparel settings are unavailable.</LillyRandomApparel_SettingsUnavailable>
-  <LillyRandomApparel_RegisterRecipesAtThisBench>Re-register Random Apparel recipes at this bench</LillyRandomApparel_RegisterRecipesAtThisBench>
-  <LillyRandomApparel_RegisterRecipesAtThisBenchTooltip>Rebuild this bench's Random Apparel Bills using the current recipes.</LillyRandomApparel_RegisterRecipesAtThisBenchTooltip>
-  <LillyRandomApparel_ConfirmRegisterRecipesAtThisBench>Remove existing Random Apparel Bills and re-register this bench's recipes?</LillyRandomApparel_ConfirmRegisterRecipesAtThisBench>
-  <LillyRandomApparel_WorkbenchRegistrationUnavailable>Recipes cannot be registered at this workbench.</LillyRandomApparel_WorkbenchRegistrationUnavailable>
-  <LillyRandomApparel_WorkbenchRecipesRegistered>Processed {0} recipes, removed {1} old Bills, and added {2} new Bills.</LillyRandomApparel_WorkbenchRecipesRegistered>
 </LanguageData>

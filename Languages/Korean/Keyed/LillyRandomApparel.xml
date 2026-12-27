@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LillyRandomApparel_SettingsCategory>랜덤 의류</LillyRandomApparel_SettingsCategory>
-  <LillyRandomApparel_SettingsHint>랜덤 텍스처 풀, 랜덤 의상의 스탯, 제작 레시피를 이 모드에서 독립적으로 관리합니다.</LillyRandomApparel_SettingsHint>
+  <LillyRandomApparel_SettingsHint>랜덤 텍스처 풀과 Lilly Framework 공통 의상 설정 및 프리셋을 관리합니다.</LillyRandomApparel_SettingsHint>
   <LillyRandomApparel_TabTitle>랜덤 의상 텍스처</LillyRandomApparel_TabTitle>
   <LillyRandomApparel_OpenTexturePool>랜덤 텍스처 풀 관리</LillyRandomApparel_OpenTexturePool>
-  <LillyRandomApparel_OpenStatSettings>랜덤 의상 스탯 설정</LillyRandomApparel_OpenStatSettings>
-  <LillyRandomApparel_RegisterAllRecipes>모든 랜덤 의류 작업대에 레시피 등록</LillyRandomApparel_RegisterAllRecipes>
-  <LillyRandomApparel_RemoveAllRecipes>모든 작업대에서 랜덤 의류 레시피 제거</LillyRandomApparel_RemoveAllRecipes>
-  <LillyRandomApparel_ConfirmRemoveAllRecipes>모든 작업대에서 이 모드의 랜덤 의류 Bill을 제거하시겠습니까?</LillyRandomApparel_ConfirmRemoveAllRecipes>
-  <LillyRandomApparel_RegisterAllResult>레시피 {0}개, 작업대 {1}개, 신규 Bill {2}개를 등록했습니다.</LillyRandomApparel_RegisterAllResult>
-  <LillyRandomApparel_RemoveAllResult>작업대 {0}개에서 랜덤 의류 Bill {1}개를 제거했습니다.</LillyRandomApparel_RemoveAllResult>
-  <LillyRandomApparel_StatSettingsTitle>랜덤 의상 스탯 설정</LillyRandomApparel_StatSettingsTitle>
-  <LillyRandomApparel_StatBaseTab>기본 스탯</LillyRandomApparel_StatBaseTab>
-  <LillyRandomApparel_StatFactorTab>착용 스탯 배율</LillyRandomApparel_StatFactorTab>
-  <LillyRandomApparel_StatOffsetTab>착용 스탯 오프셋</LillyRandomApparel_StatOffsetTab>
-  <LillyRandomApparel_ResetStats>현재 항목 초기화</LillyRandomApparel_ResetStats>
+  <LillyRandomApparel_OpenEquipmentSettings>의류 설정 및 프리셋</LillyRandomApparel_OpenEquipmentSettings>
+  <LillyRandomApparel_FrameworkSettingsTitle>랜덤 의류 설정</LillyRandomApparel_FrameworkSettingsTitle>
+  <LillyRandomApparel_ApplyChanges>적용</LillyRandomApparel_ApplyChanges>
+  <LillyRandomApparel_CancelChanges>취소</LillyRandomApparel_CancelChanges>
+  <LillyRandomApparel_LayerFilter>착용 레이어 필터</LillyRandomApparel_LayerFilter>
+  <LillyRandomApparel_ShowAllLayers>전체 레이어 표시</LillyRandomApparel_ShowAllLayers>
+  <LillyRandomApparel_NoLayers>사용 가능한 착용 레이어가 없습니다.</LillyRandomApparel_NoLayers>
+  <LillyRandomApparel_AllLayerFilterActive>모든 착용 레이어 표시 중</LillyRandomApparel_AllLayerFilterActive>
+  <LillyRandomApparel_ActiveLayerFilter>선택한 레이어 {0}개로 필터링 중</LillyRandomApparel_ActiveLayerFilter>
   <LillyRandomApparel_BodyType>체형</LillyRandomApparel_BodyType>
   <LillyRandomApparel_Direction>방향</LillyRandomApparel_Direction>
   <LillyRandomApparel_North>북쪽</LillyRandomApparel_North>
@@ -31,9 +29,4 @@
   <LillyRandomApparel_RemoveVisible>표시 항목 전체 제외</LillyRandomApparel_RemoveVisible>
   <LillyRandomApparel_NoApparel>선택한 모드에 표시할 수 있는 의상이 없습니다.</LillyRandomApparel_NoApparel>
   <LillyRandomApparel_SettingsUnavailable>랜덤 의류 설정을 불러오지 못했습니다.</LillyRandomApparel_SettingsUnavailable>
-  <LillyRandomApparel_RegisterRecipesAtThisBench>이 작업대에 랜덤 의류 레시피 재등록</LillyRandomApparel_RegisterRecipesAtThisBench>
-  <LillyRandomApparel_RegisterRecipesAtThisBenchTooltip>이 작업대의 기존 랜덤 의류 Bill을 다시 만들고 현재 레시피를 등록합니다.</LillyRandomApparel_RegisterRecipesAtThisBenchTooltip>
-  <LillyRandomApparel_ConfirmRegisterRecipesAtThisBench>기존 랜덤 의류 Bill을 제거하고 이 작업대의 레시피를 다시 등록하시겠습니까?</LillyRandomApparel_ConfirmRegisterRecipesAtThisBench>
-  <LillyRandomApparel_WorkbenchRegistrationUnavailable>이 작업대에서는 레시피를 등록할 수 없습니다.</LillyRandomApparel_WorkbenchRegistrationUnavailable>
-  <LillyRandomApparel_WorkbenchRecipesRegistered>레시피 {0}개, 제거 Bill {1}개, 신규 Bill {2}개를 처리했습니다.</LillyRandomApparel_WorkbenchRecipesRegistered>
 </LanguageData>

@@ -1,32 +1,33 @@
 # Lilly Random Apparel
 
-A standalone random apparel mod for RimWorld 1.7.
+A random apparel mod for RimWorld 1.7. Lilly Framework is a required dependency.
 
 ## Independent ownership
 
 - Owns its random apparel Def and abstract apparel base.
-- Owns a dedicated apparel layer and storage category.
-- Owns a dedicated manual tailoring bench. No electricity is required.
-- Random apparel recipes are restricted to this mod's workbench.
-- Owns the source texture pool and per-item source appearance selection data.
-- Owns stat bases, equipped stat factors, and equipped stat offsets through its own stat settings window.
-- Runs without Lilly-Clothes or Lilly Framework. Harmony is the only required code dependency.
+- Owns a dedicated apparel layer, storage category, and manual unpowered tailoring bench.
+- Owns the random texture pool and per-item source appearance selection.
+- Uses Lilly Framework's common equipment settings and preset system for stats and recipe worktables.
+- Lilly-Clothes is optional and is used only for its convenience texture-manager tab integration.
 
 ## Random texture manager
 
-Open **Manage random texture pool** from this mod's Mod Options. A body-type dropdown and four direction buttons share one top row. Changing either option refreshes the entire apparel tile grid. The manager supports mod filtering, search, and add/remove all visible actions.
+Open **Manage random texture pool** from this mod's Mod Options. The window is enlarged and has body-type and direction preview controls at the top, a mod list on the left, apparel icon tiles in the center, and a worn-layer filter on the right.
 
-Body type and direction are preview-only. They do not change the source pool or the selected source apparel saved on existing items.
+Tile clicks and add/remove-all-visible actions modify a temporary working list. **Apply** writes the working list to ModSettings. **Cancel** or closing the window discards pending edits. The layer filter supports multiple selections; when one or more layers are selected, only apparel using at least one selected layer appears in the center grid.
 
-## Stat settings
+Body type and direction are preview-only. Existing items retain their saved source apparel selection.
 
-Open **Random apparel stat settings** from Mod Options to manage three independent groups:
+## Common apparel settings and presets
 
-- Stat Bases: overrides base stat values on the random apparel Def.
-- Equipped Stat Factors: multiplies the selected stats of Pawns wearing this random apparel.
-- Equipped Stat Offsets: sets the random apparel Def's equipped stat offset values.
+Open **Apparel settings and presets** from Mod Options to display Lilly Framework's common Equipment Settings window.
 
-Each setting is enabled by checkbox and accepts a numeric value. These changes apply only to this mod's random apparel Def.
+- The Stats tab manages Stat Bases, Equipped Stat Factors, and Equipped Stat Offsets.
+- The Recipe Worktables tab selects which worktables can craft this random apparel.
+- The preset manager supports multiple profiles and target assignment to this mod's random apparel Def.
+- The preset library is stored in this mod's ModSettings, not in Lilly-Clothes.
+
+Existing standalone stat settings are migrated once into the default preset. Enabled Stat Base, Equipped Factor, and Equipped Offset values are migrated as Framework SetValue entries; disabled entries remain unchanged.
 
 ## Crafting
 
@@ -34,22 +35,26 @@ Each setting is enabled by checkbox and accepts a numeric value. These changes a
 - Dedicated apparel layer: LillyRandomApparel_Layer_Outer
 - Dedicated storage category: LillyRandomApparel_PresetCategory
 - The legacy random apparel DefName LillyClothes_RandomTextureApparel is retained for save compatibility.
-- Mod Options can register all Random Apparel Bills at its workbenches or remove those Bills from all workbenches.
-- Each dedicated workbench has a gizmo to re-register its own Random Apparel Bills.
+- The dedicated tailoring bench is the default recipe user. Add or change worktables in the Framework's Recipe Worktables tab.
+- Worktable selection synchronizes recipeMaker.recipeUsers and implied RecipeDefs. It does not bulk-add or remove Bills from existing workbench BillStacks.
+
+## Texture rendering
+
+Each random apparel item stores the source apparel DefName chosen when it is created. The same source texture is used for worn graphics and for ground and inventory graphics. Existing items keep their saved source selection even after the random pool changes.
 
 ## Lilly-Clothes integration
 
-When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally show a Random Apparel Texture tab. This shares only the texture-pool UI. The random apparel Def, stats, crafting settings, workbench, and recipes remain owned by this mod.
+When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally show a Random Apparel Texture tab. This shares only the texture-pool UI. Random apparel Defs, stats, crafting settings, workbench, and presets remain owned by this mod.
 
-Legacy texture-pool settings are imported from older Lilly-Clothes settings only when this mod's own pool has not yet been initialized. Existing item Scribe keys lillyRandomTextureSourceDefName and lillyRandomTexturePath are retained.
+Existing item Scribe keys lillyRandomTextureSourceDefName and lillyRandomTexturePath are retained.
 
 ## Development
 
 - RimWorld 1.7 only.
 - .NET SDK 10.
 - Build with the root Build.bat or .github/workflows/build.yml.
-- References Assembly-CSharp.dll, UnityStubs.dll, and Harmony 3.0.
-- Neither Lilly Framework nor Lilly-Clothes DLL is a build or runtime requirement.
+- References Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0, and Lilly.Framework.dll.
+- For local builds, clone Lilly-Framework as a sibling directory next to this mod folder.
 
 ## License
 

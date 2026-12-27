@@ -18,6 +18,7 @@ if errorlevel 1 (
 
 set "GAME_ROOT=..\.."
 set "HARMONY_PATH=%GAME_ROOT%\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll"
+set "FRAMEWORK_PATH=..\Lilly-Framework\Assemblies\Lilly.Framework.dll"
 
 if not exist "%GAME_ROOT%\Assembly-CSharp.dll" (
     echo ERROR: Could not find "%GAME_ROOT%\Assembly-CSharp.dll".
@@ -34,8 +35,13 @@ if not exist "%HARMONY_PATH%" (
     set "BUILD_EXIT_CODE=1"
     goto :finish
 )
+if not exist "%FRAMEWORK_PATH%" (
+    echo ERROR: Lilly Framework is required. Could not find "%FRAMEWORK_PATH%".
+    set "BUILD_EXIT_CODE=1"
+    goto :finish
+)
 
-dotnet build "Source\LillyRandomApparel.csproj" --configuration Release --nologo
+dotnet build "Source\LillyRandomApparel.csproj" --configuration Release --nologo "-p:GameRoot=%GAME_ROOT%" "-p:HarmonyPath=%HARMONY_PATH%" "-p:LillyFrameworkPath=%FRAMEWORK_PATH%"
 set "BUILD_EXIT_CODE=%ERRORLEVEL%"
 if "%BUILD_EXIT_CODE%"=="0" echo Build succeeded: "Assemblies\Lilly.RandomApparel.dll"
 

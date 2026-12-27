@@ -8,31 +8,43 @@
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>
+      <packageId>Lilly.Framework</packageId>
+      <displayName>Lilly Framework</displayName>
+      <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
+    </li>
+    <li>
       <packageId>brrainz.harmony</packageId>
       <displayName>Harmony</displayName>
       <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
       <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
     </li>
   </modDependencies>
-  <loadAfter><li>brrainz.harmony</li></loadAfter>
+  <loadAfter>
+    <li>Lilly.Framework</li>
+    <li>brrainz.harmony</li>
+  </loadAfter>
   <description><![CDATA[
 [한국어]
-Lilly Random Apparel은 RimWorld 1.7용 독립 랜덤 의류 모드입니다. 랜덤 텍스처 풀, 의상 스탯, 의류 Def, 전용 레이어, 저장고 카테고리, 전용 재봉 작업대와 제작 레시피를 자체적으로 보유하고 관리합니다. Lilly-Clothes와 Lilly Framework는 필수 의존성이 아닙니다.
+Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Framework가 필수 의존성입니다. 랜덤 텍스처 풀, 의류 Def, 전용 레이어, 저장고 카테고리 및 전용 재봉 작업대는 이 모드가 자체적으로 소유합니다. 스탯 및 제작 작업대 설정은 Framework 공통 UI와 프리셋 시스템을 사용합니다.
 
-랜덤 텍스처 관리창은 이 모드의 Mod Options에서 직접 열 수 있습니다. 상단 한 줄에서 체형 드롭다운과 네 방향 버튼을 선택하면 아래 의류 타일 전체가 갱신됩니다. 모드 필터, 검색, 표시 항목 전체 추가 및 제외를 지원합니다.
+랜덤 텍스처 관리창은 Mod Options에서 직접 열 수 있습니다. 확장된 창에 체형과 방향 미리보기, 왼쪽 모드 목록, 가운데 의류 타일, 오른쪽 착용 레이어 필터를 표시합니다. 타일 선택과 전체 추가/제외는 임시 편집이며 적용을 눌러야 저장됩니다. 취소하거나 창을 닫으면 변경을 버립니다.
 
-랜덤 의상의 기본 스탯, 착용 배율, 착용 오프셋은 별도 스탯 설정창에서 관리합니다. 이 설정은 랜덤 의상 Def에만 적용되며 다른 모드의 의상이나 스탯 설정을 변경하지 않습니다.
+의류 설정 및 프리셋 창은 Framework의 공통 Equipment Settings UI를 사용합니다. 기본 스탯, 착용 스탯 배율, 착용 스탯 오프셋과 레시피 작업대를 설정할 수 있습니다. 여러 프리셋을 만들고 랜덤 의류 Def에 연결할 수 있습니다.
 
-Lilly-Clothes와 함께 설치하면 Lilly-Clothes 의류 프리셋 관리 창에도 텍스처 풀 탭이 선택적으로 표시됩니다. 이 통합은 편의 기능이며 랜덤 의류 스탯이나 제작 시스템을 Lilly-Clothes에 위임하지 않습니다.
+각 랜덤 의류 아이템은 생성 시 원본 의상 DefName을 저장합니다. 착용 그래픽뿐 아니라 바닥 및 인벤토리 그래픽에도 동일한 원본 텍스처를 표시합니다. 기존 아이템의 원본 선택은 세이브를 불러온 뒤에도 유지됩니다.
+
+Lilly-Clothes와 함께 설치하면 Lilly-Clothes 의류 프리셋 관리 창에도 텍스처 풀 탭이 선택적으로 표시됩니다. 이 통합은 편의 기능이며 랜덤 의류 Def, 스탯, 제작 설정 및 프리셋을 Lilly-Clothes에 위임하지 않습니다.
 
 [English]
-Lilly Random Apparel is a standalone random apparel mod for RimWorld 1.7. It owns and manages its random texture pool, apparel stats, apparel Defs, apparel layer, storage category, dedicated tailoring bench, and crafting recipes. Lilly-Clothes and Lilly Framework are not required dependencies.
+Lilly Random Apparel adds random apparel for RimWorld 1.7. Lilly Framework is a required dependency. This mod owns its random texture pool, apparel Def, dedicated layer, storage category, and tailoring bench. Common stat and recipe-worktable settings use Framework UI and presets.
 
-The random texture manager can be opened directly from this mod's Mod Options. A body-type dropdown and four direction buttons share one row at the top; changing either option refreshes the full apparel tile grid. The manager supports mod filtering, search, and add/remove all visible actions.
+The enlarged texture manager opens directly from Mod Options. It shows body-type and direction previews, a mod list on the left, apparel tiles in the center, and a worn-layer filter on the right. Tile clicks and bulk add/remove actions edit a temporary working list. Changes are saved only when Apply is pressed; Cancel or closing the window discards pending edits.
 
-The random apparel's stat bases, equipped factors, and equipped offsets are managed in a separate stat settings window. These settings apply only to this mod's random apparel Def and do not alter apparel or stat settings owned by other mods.
+The Apparel Settings and Presets window uses the Framework common Equipment Settings UI. It manages Stat Bases, Equipped Stat Factors, Equipped Stat Offsets, and recipe worktables. Multiple presets can be created and assigned to this mod's random apparel Def.
 
-When Lilly-Clothes is also installed, the texture-pool manager is optionally exposed as a tab in its Apparel Preset Manager. This is a convenience integration only; random apparel stats and crafting remain owned by this mod.
+Each random apparel item stores its selected source apparel DefName when created. The same source texture is used for worn graphics and for ground and inventory graphics. Existing items retain their saved source selection after loading.
+
+When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally expose the texture-pool manager as a convenience tab. Random apparel Defs, stats, crafting settings, and presets remain owned by this mod.
 
 [저작권 및 라이선스]
 저작권자: Copyright (C) 2026 Lilly
@@ -51,5 +63,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.2.1</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.2.2</modVersion>
 </ModMetaData>

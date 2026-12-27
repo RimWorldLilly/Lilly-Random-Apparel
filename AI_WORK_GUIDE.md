@@ -4,60 +4,65 @@
 
 - Target RimWorld 1.7 only.
 - PackageId: Lilly.RandomApparel.
-- This mod independently owns the random apparel ThingDef, abstract apparel base, apparel layer, storage category, tailoring workbench, implied recipes, source texture pool, per-item appearance data, and stat settings.
-- Required code dependency: Harmony 3.0 only. Do not add hard compile-time or metadata dependencies on Lilly-Clothes or Lilly Framework.
-- Optional Lilly-Clothes integration is texture-pool UI only. This provider must not reference Lilly Framework types. Lilly-Clothes may wrap its public DrawPanel(Rect) method through its own Framework custom-tab API.
-- Lilly-Clothes must not apply its preset stats or recipe settings to this mod's apparel Def.
+- Required dependencies: Lilly.Framework and Harmony 3.0. Framework is required at runtime and compile time.
+- This mod owns the random apparel ThingDef, abstract apparel base, apparel layer, storage category, dedicated tailoring bench, random source pool, per-item appearance data, and its own Framework preset library.
+- Optional Lilly-Clothes integration is texture-pool UI only. Lilly-Clothes may wrap RandomApparelSettingsTabProvider.DrawPanel(Rect) through its own Framework custom-tab API.
+- Never use the Lilly-Clothes preset library for this mod's own settings.
 
 ## Def and save identity
 
 - Keep the legacy random apparel DefName LillyClothes_RandomTextureApparel for saved item compatibility.
 - Keep ThingComp Scribe keys lillyRandomTextureSourceDefName and lillyRandomTexturePath stable.
 - New independent DefNames use the LillyRandomApparel_ prefix: abstract apparel base, layer, category, and tailoring bench.
-- The random apparel Def must inherit from this repository's own LillyRandomApparel_ClothingBase, never from LillyClothes_ClothingBase.
-- The Def recipeUsers list must contain only LillyRandomApparel_TailoringBench.
+- The random apparel Def must inherit from this repository's own LillyRandomApparel_ClothingBase.
+- Its XML recipeUsers default remains LillyRandomApparel_TailoringBench.
 
-## Texture selection
+## Framework equipment settings
 
-- Store the chosen source DefName on each created apparel item. Do not reroll during rendering or after a save reload.
-- Source Defs must have ApparelProperties, GraphicData, and a worn graphic path.
-- Exclude this mod's random apparel Def and vanilla Overhead last-layer items.
-- Only borrow source worn texture path, source draw size, and apparel instance draw color. Never copy source stats, materials, recipes, apparel layers, body coverage, or comps.
-- Keep the old Scribe keys for migration.
-
-## Texture-pool UI
-
-- RandomApparelSettingsTabProvider.DrawPanel(Rect) renders the same texture-pool UI in this mod's standalone window and in an optional Lilly-Clothes preset tab.
-- This assembly must not reference Lilly Framework types.
-- Keep the body-type dropdown and four direction buttons on one horizontal top row.
-- Changing body type or direction refreshes the entire apparel tile list.
-- Keep the left mod filter and right apparel tile grid, with search and add/remove all visible actions.
-- Apparel tiles are click surfaces with a clear selected-state highlight; do not add child checkboxes.
-- Keep row virtualization. Do not create per-item button objects for every Def.
-- Body-type lookup tries the selected body type, then Thin, then the unsuffixed path.
-- Missing textures fall back to the source Def icon.
-
-## Independent stat configuration
-
-- RandomApparelSettings owns Stat Base, Equipped Stat Factor, and Equipped Stat Offset lists.
-- RandomApparelStatApplier may mutate only the random apparel Def whose PackageId is Lilly.RandomApparel and DefName is LillyClothes_RandomTextureApparel.
-- Capture original StatBases and EquippedStatOffsets before the first mutation, restore them before each re-apply, then apply enabled settings.
-- Use a RandomApparel-specific DefModExtension and StatWorker patch for Equipped Stat Factors.
-- The factor patch must affect only this mod's random apparel when worn.
-- Never edit stats on vanilla apparel or other mods' apparel.
+- Use EquipmentSettingsPresetHostBase and EquipmentSettingsWindow.
+- Persist EquipmentPresetLibrary in this mod's RandomApparelSettings.
+- The focused host exposes only the random apparel Def owned by this PackageId. Do not enable TargetPicker unless more owned apparel Defs are added.
+- Enable only EquipmentSettingsFeatures.Stats and EquipmentSettingsFeatures.RecipeWorktables.
+- Use the Framework profile for Stat Base, Equipped Stat Factor, Equipped Stat Offset, and recipe worktable settings.
+- Migrate pre-Framework stat settings once into the default Framework preset. Preserve legacy ModSettings fields and Scribe keys for this migration.
+- Framework manages stat snapshots, factor extensions, implied RecipeDef synchronization, and worktable selection.
+- Do not apply a separate RandomApparelStatFactorsExtension or a separate stat-factor Harmony patch.
 
 ## Crafting ownership
 
 - Own the abstract apparel base and dedicated LillyRandomApparel_TailoringBench Def.
 - Keep the workbench manual, unpowered, 1x1, bill-enabled, and linkable to Tool Cabinets.
-- Recipes must be generated from the random apparel's own recipeMaker and restricted to this mod's workbench.
-- Bill registration/removal must identify only recipes whose products are this mod's random apparel. Never remove Bills owned by another mod.
-- The workbench gizmo re-registers this mod's Bills on that workbench only.
+- The Framework Recipe Worktables tab controls recipeMaker.recipeUsers for this mod's apparel Def.
+- Do not add global or per-workbench BillStack registration/removal buttons or gizmos.
+- Framework worktable selection changes valid recipe users and implied recipes only; it must not bulk-mutate existing BillStacks.
+
+## Texture-pool UI
+
+- RandomApparelSettingsTabProvider.DrawPanel(Rect) renders the live texture-pool UI for the optional Lilly-Clothes tab.
+- RandomApparelSettingsTabProvider.DrawEditorPanel(Rect, List<string>) renders a caller-owned working list and never saves it.
+- The standalone RandomApparelTexturePoolWindow clones current settings on open. Apply copies the working list to ModSettings; Cancel and close discard pending edits.
+- Use an enlarged three-pane layout: mod list on the left, apparel tile grid in the center, worn-layer filter on the right.
+- Layer filters are view-only and can select multiple ApparelLayerDefs. An empty selection shows all compatible apparel.
+- Keep the body-type dropdown and four direction buttons on one horizontal top row.
+- Tile clicks and add/remove-all-visible actions change only the supplied working list; save only in the live integration view or on standalone Apply.
+- Apparel tiles are click surfaces with selected-state highlighting; do not add child checkboxes.
+- Keep row virtualization. Do not create per-item button objects for every Def.
+- Body-type lookup tries the selected body type, then Thin, then the unsuffixed path.
+
+## Random texture rendering
+
+- RandomTextureComp stores one source apparel DefName per created item.
+- Keep the source Def selection fixed for that item after creation and after save/load.
+- Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
+- For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution.
+- For ground/inventory item graphics use sourceDef.graphicData.texPath, falling back to source apparel wornGraphicPath.
+- Do not mutate the shared random apparel ThingDef graphics per item.
 
 ## Build and logging
 
 - Use .NET SDK 10 and Source/LillyRandomApparel.csproj.
-- RimWorld references come from RimWorldModBase dll: Assembly-CSharp.dll, UnityStubs.dll, and Harmony 3.0.
+- Reference Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0, and Lilly.Framework.dll.
 - Build paths must be relative to the mod root. Do not hardcode a drive letter.
+- Check out Lilly-Framework and build against its current Assemblies/Lilly.Framework.dll.
 - Use RimWorld/Harmony/RimWorks logging. Avoid per-item logging in rendering code.
 - Report compilation, generated DLL commit, and in-game runtime verification as distinct states.

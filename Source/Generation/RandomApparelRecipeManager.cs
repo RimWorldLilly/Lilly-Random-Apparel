@@ -10,108 +10,16 @@ namespace Lilly.RandomApparel;
 internal static class RandomApparelRecipeManager
 {
     private const string ApparelDefName = "LillyClothes_RandomTextureApparel";
-    private const string WorkbenchDefName = "LillyRandomApparel_TailoringBench";
 
     private static readonly FieldInfo AllRecipesCache =
         typeof(ThingDef).GetField("allRecipesCached", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly FieldInfo PremultipliedIngredients =
         typeof(RecipeDef).GetField("premultipliedSmallIngredients", BindingFlags.Instance | BindingFlags.NonPublic);
 
-    public static int RegisterAll(out int workbenchCount, out int addedBillCount)
-    {
-        workbenchCount = 0;
-        addedBillCount = 0;
-        ThingDef workbenchDef = GetWorkbenchDef();
-        List<RecipeDef> recipes = GetOwnedRecipes(workbenchDef);
-        if (workbenchDef == null || recipes.Count == 0 || Current.Game?.Maps == null)
-            return recipes.Count;
-
-        foreach (Map map in Current.Game.Maps)
-        {
-            foreach (Building_WorkTable table in map.listerBuildings
-                .AllBuildingsColonistOfDef(workbenchDef).OfType<Building_WorkTable>())
-            {
-                if (table?.BillStack == null)
-                    continue;
-                workbenchCount++;
-                foreach (RecipeDef recipe in recipes)
-                {
-                    if (table.BillStack.Bills.Any(bill => bill?.recipe == recipe))
-                        continue;
-                    table.BillStack.AddBill(recipe.MakeNewBill());
-                    addedBillCount++;
-                }
-            }
-        }
-
-        Log.Message("[Lilly Random Apparel] 전체 작업대 레시피 등록: RecipeDef "
-            + recipes.Count + "개, 작업대 " + workbenchCount
-            + "개, 신규 Bill " + addedBillCount + "개.");
-        return recipes.Count;
-    }
-
-    public static bool ReRegisterAtWorkbench(
-        Building_WorkTable table, out int recipeCount, out int removedBillCount, out int addedBillCount)
-    {
-        recipeCount = 0;
-        removedBillCount = 0;
-        addedBillCount = 0;
-        ThingDef workbenchDef = GetWorkbenchDef();
-        if (table == null || !table.Spawned || table.def != workbenchDef
-            || table.Faction != Faction.OfPlayer || table.BillStack == null)
-            return false;
-
-        List<RecipeDef> recipes = GetOwnedRecipes(workbenchDef);
-        recipeCount = recipes.Count;
-        List<Bill> oldBills = table.BillStack.Bills
-            .Where(bill => bill != null && IsOwnedRecipe(bill.recipe))
-            .ToList();
-        foreach (Bill bill in oldBills)
-        {
-            table.BillStack.Delete(bill);
-            removedBillCount++;
-        }
-        foreach (RecipeDef recipe in recipes)
-        {
-            table.BillStack.AddBill(recipe.MakeNewBill());
-            addedBillCount++;
-        }
-        return true;
-    }
-
-    public static void RemoveAll(out int workbenchCount, out int removedBillCount)
-    {
-        workbenchCount = 0;
-        removedBillCount = 0;
-        if (Current.Game?.Maps == null)
-            return;
-
-        foreach (Map map in Current.Game.Maps)
-        {
-            foreach (Building_WorkTable table in map.listerBuildings
-                .AllBuildingsColonistOfClass<Building_WorkTable>())
-            {
-                if (table?.BillStack == null)
-                    continue;
-                workbenchCount++;
-                List<Bill> bills = table.BillStack.Bills
-                    .Where(bill => bill != null && IsOwnedRecipe(bill.recipe))
-                    .ToList();
-                foreach (Bill bill in bills)
-                {
-                    table.BillStack.Delete(bill);
-                    removedBillCount++;
-                }
-            }
-        }
-
-        Log.Message("[Lilly Random Apparel] 전체 작업대 레시피 제거: 작업대 "
-            + workbenchCount + "개, 제거 Bill " + removedBillCount + "개.");
-    }
-
+    // Keep generated bulk variants aligned with the apparel Def and its Framework-selected recipe users.
     public static void RefreshRecipes()
     {
-        ThingDef apparelDef = GetApparelDef();
+        ThingDef apparelDef = DefDatabase<ThingDef>.GetNamedSilentFail(ApparelDefName);
         if (apparelDef?.recipeMaker == null)
             return;
 
@@ -147,37 +55,11 @@ internal static class RandomApparelRecipeManager
         RefreshWorkbenchCaches();
     }
 
-    private static List<RecipeDef> GetOwnedRecipes(ThingDef workbenchDef)
-    {
-        RefreshRecipes();
-        return DefDatabase<RecipeDef>.AllDefsListForReading
-            .Where(recipe => recipe != null
-                && recipe.recipeUsers != null
-                && (workbenchDef == null || recipe.recipeUsers.Contains(workbenchDef))
-                && IsOwnedRecipe(recipe))
-            .OrderBy(recipe => recipe.defName, StringComparer.Ordinal)
-            .ToList();
-    }
-
-    private static bool IsOwnedRecipe(RecipeDef recipe)
-    {
-        return recipe?.products != null
-            && recipe.products.Any(product => product?.thingDef != null
-                && product.thingDef.defName == ApparelDefName
-                && string.Equals(product.thingDef.modContentPack?.PackageId,
-                    LillyRandomApparelMod.PackageId, StringComparison.OrdinalIgnoreCase));
-    }
-
-    private static ThingDef GetApparelDef() =>
-        DefDatabase<ThingDef>.GetNamedSilentFail(ApparelDefName);
-
-    private static ThingDef GetWorkbenchDef() =>
-        DefDatabase<ThingDef>.GetNamedSilentFail(WorkbenchDefName);
-
     private static void RefreshWorkbenchCaches()
     {
         if (AllRecipesCache == null)
             return;
+
         foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
         {
             if (def?.IsWorkTable == true)

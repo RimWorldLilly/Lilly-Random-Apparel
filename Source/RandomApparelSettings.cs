@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Lilly.Framework.Settings;
 using RimWorld;
 using Verse;
 
@@ -36,9 +37,13 @@ public sealed class RandomApparelSettings : ModSettings
     public List<string> SourceDefNames = new();
     public bool SourceDefNamesInitialized;
 
+    // Preserved only as a source for one-time migration from the pre-Framework stat window.
     public List<RandomApparelStatValueSetting> StatBaseSettings = new();
     public List<RandomApparelStatValueSetting> StatFactorSettings = new();
     public List<RandomApparelStatValueSetting> StatOffsetSettings = new();
+
+    public EquipmentPresetLibrary FrameworkPresetLibrary = new();
+    public bool FrameworkPresetMigrationCompleted;
 
     public override void ExposeData()
     {
@@ -48,6 +53,10 @@ public sealed class RandomApparelSettings : ModSettings
         Scribe_Collections.Look(ref StatBaseSettings, "randomApparelStatBaseSettings", LookMode.Deep);
         Scribe_Collections.Look(ref StatFactorSettings, "randomApparelStatFactorSettings", LookMode.Deep);
         Scribe_Collections.Look(ref StatOffsetSettings, "randomApparelStatOffsetSettings", LookMode.Deep);
+        Scribe_Deep.Look(ref FrameworkPresetLibrary, "frameworkPresetLibrary");
+        Scribe_Values.Look(ref FrameworkPresetMigrationCompleted,
+            "frameworkPresetMigrationCompleted", false);
+
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             EnsureDefaults();
     }
@@ -65,6 +74,10 @@ public sealed class RandomApparelSettings : ModSettings
         StatBaseSettings ??= new List<RandomApparelStatValueSetting>();
         StatFactorSettings ??= new List<RandomApparelStatValueSetting>();
         StatOffsetSettings ??= new List<RandomApparelStatValueSetting>();
+
+        FrameworkPresetLibrary ??= new EquipmentPresetLibrary();
+        FrameworkPresetLibrary.EnsureDefaults();
+
         if (DefDatabase<StatDef>.AllDefsListForReading.Count == 0)
             return;
 

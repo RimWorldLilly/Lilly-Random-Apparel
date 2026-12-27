@@ -19,16 +19,27 @@ internal static class RandomTextureGraphicUtility
         string requestedPath = path + "_" + (bodyType?.defName ?? BodyTypeDefOf.Thin.defName);
         if (HasDirectionalTextures(requestedPath))
             return requestedPath;
+
         string thinPath = path + "_" + BodyTypeDefOf.Thin.defName;
         if (HasDirectionalTextures(thinPath))
             return thinPath;
+
         return path;
+    }
+
+    public static string GetItemTexturePath(ThingDef sourceDef)
+    {
+        string path = sourceDef?.graphicData?.texPath;
+        if (string.IsNullOrWhiteSpace(path))
+            path = sourceDef?.apparel?.wornGraphicPath;
+        return string.IsNullOrWhiteSpace(path) ? null : path;
     }
 
     public static bool HasDirectionalTextures(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
             return false;
+
         return ContentFinder<Texture2D>.Get(path + "_north", false) != null
             || ContentFinder<Texture2D>.Get(path + "_east", false) != null
             || ContentFinder<Texture2D>.Get(path + "_south", false) != null;
@@ -39,6 +50,17 @@ internal static class RandomTextureGraphicUtility
         string path = GetWornTexturePath(sourceDef, bodyType);
         if (string.IsNullOrWhiteSpace(path) || sourceDef?.graphicData == null)
             return null;
+
+        return GraphicDatabase.Get<Graphic_Multi>(
+            path, ShaderDatabase.Cutout, sourceDef.graphicData.drawSize, apparel.DrawColor);
+    }
+
+    public static Graphic GetItemGraphic(Apparel apparel, ThingDef sourceDef)
+    {
+        string path = GetItemTexturePath(sourceDef);
+        if (string.IsNullOrWhiteSpace(path) || sourceDef?.graphicData == null)
+            return null;
+
         return GraphicDatabase.Get<Graphic_Multi>(
             path, ShaderDatabase.Cutout, sourceDef.graphicData.drawSize, apparel.DrawColor);
     }

@@ -9,21 +9,26 @@ namespace Lilly.RandomApparel;
 
 public static class RandomApparelSettingsTabProvider
 {
-    private const string TabId = "LillyRandomApparel_TexturePool";
-    private const float ModPaneWidth = 220f;
+    private const float ModPaneWidth = 210f;
+    private const float LayerPaneWidth = 230f;
+    private const float PaneGap = 8f;
     private const float TileGap = 6f;
     private const float TileHeight = 142f;
     private const float MinimumTileWidth = 118f;
 
     private static Vector2 modScroll;
     private static Vector2 apparelScroll;
+    private static Vector2 layerScroll;
     private static string modSearch = string.Empty;
     private static string apparelSearch = string.Empty;
     private static string selectedModName = string.Empty;
     private static string selectedBodyTypeName = "Thin";
     private static Rot4 previewDirection = Rot4.South;
+    private static readonly HashSet<string> selectedLayerNames = new(StringComparer.Ordinal);
     private static List<ThingDef> cachedAllApparel;
+    private static List<ApparelLayerDef> cachedAvailableLayers;
 
+    // Live shared view used by the optional Lilly-Clothes integration tab.
     public static void DrawPanel(Rect rect)
     {
         RandomApparelSettings settings = LillyRandomApparelMod.Settings;
@@ -33,19 +38,40 @@ public static class RandomApparelSettingsTabProvider
             return;
         }
 
+        settings.SourceDefNames ??= new List<string>();
+        DrawPanel(rect, settings.SourceDefNames, true);
+    }
+
+    // Standalone window view: edits a private working copy and never saves it.
+    public static void DrawEditorPanel(Rect rect, List<string> workingPool)
+    {
+        if (LillyRandomApparelMod.Settings == null || workingPool == null)
+        {
+            Widgets.Label(rect, "LillyRandomApparel_SettingsUnavailable".Translate());
+            return;
+        }
+
+        DrawPanel(rect, workingPool, false);
+    }
+
+    private static void DrawPanel(Rect rect, List<string> sourceDefNames, bool saveImmediately)
+    {
         Rect content = rect.ContractedBy(4f);
         DrawPreviewControls(new Rect(content.x, content.y, content.width, 30f));
 
         float bodyY = content.y + 36f;
-        Rect modRect = new Rect(content.x, bodyY, ModPaneWidth, content.yMax - bodyY);
-        Rect apparelRect = new Rect(
-            modRect.xMax + 8f, bodyY,
-            content.width - ModPaneWidth - 8f, content.yMax - bodyY);
+        float bodyHeight = content.yMax - bodyY;
+        Rect modRect = new(content.x, bodyY, ModPaneWidth, bodyHeight);
+        Rect layerRect = new(content.xMax - LayerPaneWidth, bodyY, LayerPaneWidth, bodyHeight);
+        Rect apparelRect = new(
+            modRect.xMax + PaneGap, bodyY,
+            layerRect.x - modRect.xMax - PaneGap * 2f, bodyHeight);
+
         DrawModPane(modRect);
-        DrawApparelPane(apparelRect, settings);
+        DrawApparelPane(apparelRect, sourceDefNames, saveImmediately);
+        DrawLayerPane(layerRect);
     }
 
-    // Preview choices deliberately occupy one horizontal row above the two panes.
     private static void DrawPreviewControls(Rect rect)
     {
         float x = rect.x;
@@ -59,9 +85,8 @@ public static class RandomApparelSettingsTabProvider
         x += bodyLabelWidth + gap;
 
         BodyTypeDef bodyType = GetSelectedBodyType();
-        Rect bodyButton = new Rect(x, rect.y, bodyButtonWidth, rect.height);
-        if (Widgets.ButtonText(bodyButton,
-            GetBodyTypeLabel(bodyType) + "  ▼"))
+        Rect bodyButton = new(x, rect.y, bodyButtonWidth, rect.height);
+        if (Widgets.ButtonText(bodyButton, GetBodyTypeLabel(bodyType) + "  ▼"))
         {
             List<FloatMenuOption> options = DefDatabase<BodyTypeDef>.AllDefsListForReading
                 .OrderBy(GetBodyTypeLabel, StringComparer.OrdinalIgnoreCase)
@@ -87,10 +112,10 @@ public static class RandomApparelSettingsTabProvider
 
         float availableWidth = Mathf.Max(220f, rect.xMax - x);
         const float buttonGap = 4f;
-        float buttonWidth = Mathf.Min(96f, (availableWidth - buttonGap * 3f) / 4f);
+        float buttonWidth = Mathf.Min(110f, (availableWidth - buttonGap * 3f) / 4f);
         for (int i = 0; i < directions.Length; i++)
         {
-            Rect button = new Rect(x + i * (buttonWidth + buttonGap),
+            Rect button = new(x + i * (buttonWidth + buttonGap),
                 rect.y, buttonWidth, rect.height);
             if (previewDirection == directions[i])
                 Widgets.DrawHighlightSelected(button);
@@ -107,9 +132,7 @@ public static class RandomApparelSettingsTabProvider
         string label = bodyType.LabelCap.ToString();
         if (string.IsNullOrWhiteSpace(label)
             || string.Equals(label, "Miss label", StringComparison.OrdinalIgnoreCase))
-        {
             label = bodyType.defName;
-        }
 
         return string.IsNullOrWhiteSpace(label) ? "Thin" : label;
     }
@@ -145,10 +168,10 @@ public static class RandomApparelSettingsTabProvider
                 || name.IndexOf(modSearch, StringComparison.OrdinalIgnoreCase) >= 0)
             .ToList();
 
-        Rect listRect = new Rect(content.x, content.y + 58f,
+        Rect listRect = new(content.x, content.y + 58f,
             content.width, content.height - 58f);
         const float rowHeight = 32f;
-        Rect viewRect = new Rect(0f, 0f, listRect.width - 16f,
+        Rect viewRect = new(0f, 0f, listRect.width - 16f,
             Mathf.Max(listRect.height, (visibleMods.Count + 1) * rowHeight));
         Widgets.BeginScrollView(listRect, ref modScroll, viewRect);
 
@@ -178,40 +201,109 @@ public static class RandomApparelSettingsTabProvider
         }
     }
 
-    private static void DrawApparelPane(Rect rect, RandomApparelSettings settings)
+    private static void DrawLayerPane(Rect rect)
+    {
+        Widgets.DrawMenuSection(rect);
+        Rect content = rect.ContractedBy(8f);
+        Widgets.Label(new Rect(content.x, content.y, content.width, 24f),
+            "LillyRandomApparel_LayerFilter".Translate());
+
+        Rect clearRect = new(content.x, content.y + 26f, content.width, 26f);
+        if (Widgets.ButtonText(clearRect, "LillyRandomApparel_ShowAllLayers".Translate()))
+        {
+            selectedLayerNames.Clear();
+            apparelScroll = Vector2.zero;
+        }
+
+        List<ApparelLayerDef> layers = GetAvailableLayers();
+        Rect listRect = new(content.x, content.y + 58f,
+            content.width, content.height - 58f);
+        const float rowHeight = 30f;
+
+        if (layers.Count == 0)
+        {
+            Widgets.Label(new Rect(listRect.x, listRect.y + 8f,
+                listRect.width, 30f), "LillyRandomApparel_NoLayers".Translate());
+            return;
+        }
+
+        Rect viewRect = new(0f, 0f, listRect.width - 16f,
+            Mathf.Max(listRect.height, layers.Count * rowHeight));
+        Widgets.BeginScrollView(listRect, ref layerScroll, viewRect);
+
+        int first = Mathf.Max(0, Mathf.FloorToInt(layerScroll.y / rowHeight) - 1);
+        int last = Mathf.Min(layers.Count,
+            Mathf.CeilToInt((layerScroll.y + listRect.height) / rowHeight) + 1);
+        for (int i = first; i < last; i++)
+        {
+            ApparelLayerDef layer = layers[i];
+            Rect row = new(0f, i * rowHeight, viewRect.width, rowHeight);
+            bool selected = selectedLayerNames.Contains(layer.defName);
+            bool next = selected;
+            Widgets.Checkbox(new Vector2(row.x + 4f, row.y + 5f), ref next);
+            if (next != selected)
+            {
+                if (next)
+                    selectedLayerNames.Add(layer.defName);
+                else
+                    selectedLayerNames.Remove(layer.defName);
+                apparelScroll = Vector2.zero;
+            }
+
+            if (selected)
+                Widgets.DrawHighlightSelected(row);
+            Widgets.Label(new Rect(row.x + 32f, row.y, row.width - 36f, row.height),
+                layer.LabelCap + " [" + layer.defName + "]");
+        }
+
+        Widgets.EndScrollView();
+        string status = selectedLayerNames.Count == 0
+            ? "LillyRandomApparel_AllLayerFilterActive".Translate()
+            : "LillyRandomApparel_ActiveLayerFilter".Translate(selectedLayerNames.Count);
+        Widgets.Label(new Rect(content.x, content.yMax - 22f, content.width, 20f), status);
+    }
+
+    private static void DrawApparelPane(Rect rect, List<string> sourceDefNames, bool saveImmediately)
     {
         Widgets.DrawMenuSection(rect);
         Rect content = rect.ContractedBy(8f);
 
-        float controlY = content.y;
-        Widgets.Label(new Rect(content.x, controlY, 58f, 26f),
+        Widgets.Label(new Rect(content.x, content.y, 58f, 26f),
             "LillyRandomApparel_SearchLabel".Translate());
         const float countWidth = 210f;
         float searchWidth = Mathf.Max(120f, content.width - 58f - countWidth - 8f);
         apparelSearch = Widgets.TextField(
-            new Rect(content.x + 62f, controlY, searchWidth, 26f),
+            new Rect(content.x + 62f, content.y, searchWidth, 26f),
             apparelSearch ?? string.Empty);
 
         List<ThingDef> visible = GetApparelForSelectedMod()
             .Where(def => MatchesSearch(def, apparelSearch))
+            .Where(MatchesLayerFilter)
             .ToList();
-        int poolCount = settings.SourceDefNames?.Count ?? 0;
-        Rect countRect = new Rect(content.x + 66f + searchWidth,
-            controlY, countWidth, 26f);
-        Widgets.Label(countRect,
-            "LillyRandomApparel_PoolCount".Translate(poolCount, visible.Count));
 
-        float bulkY = controlY + 31f;
+        Rect countRect = new(content.x + 66f + searchWidth, content.y,
+            countWidth, 26f);
+        Widgets.Label(countRect,
+            "LillyRandomApparel_PoolCount".Translate(sourceDefNames.Count, visible.Count));
+
+        float bulkY = content.y + 31f;
         const float bulkGap = 6f;
         float bulkWidth = (content.width - bulkGap) * 0.5f;
-        Rect addRect = new Rect(content.x, bulkY, bulkWidth, 27f);
-        Rect removeRect = new Rect(content.x + bulkWidth + bulkGap, bulkY, bulkWidth, 27f);
-        if (Widgets.ButtonText(addRect, "LillyRandomApparel_AddVisible".Translate()))
-            ChangeVisiblePool(visible, settings, true);
-        if (Widgets.ButtonText(removeRect, "LillyRandomApparel_RemoveVisible".Translate()))
-            ChangeVisiblePool(visible, settings, false);
+        Rect addRect = new(content.x, bulkY, bulkWidth, 27f);
+        Rect removeRect = new(content.x + bulkWidth + bulkGap, bulkY, bulkWidth, 27f);
 
-        Rect listRect = new Rect(content.x, bulkY + 32f,
+        if (Widgets.ButtonText(addRect, "LillyRandomApparel_AddVisible".Translate()))
+        {
+            ChangeVisiblePool(visible, sourceDefNames, true);
+            PersistPoolChanges(sourceDefNames, saveImmediately);
+        }
+        if (Widgets.ButtonText(removeRect, "LillyRandomApparel_RemoveVisible".Translate()))
+        {
+            ChangeVisiblePool(visible, sourceDefNames, false);
+            PersistPoolChanges(sourceDefNames, saveImmediately);
+        }
+
+        Rect listRect = new(content.x, bulkY + 32f,
             content.width, content.yMax - (bulkY + 32f));
         if (visible.Count == 0)
         {
@@ -229,14 +321,13 @@ public static class RandomApparelSettingsTabProvider
         float rowStride = TileHeight + TileGap;
         float contentHeight = rows > 0
             ? rows * TileHeight + (rows - 1) * TileGap : 0f;
-        Rect viewRect = new Rect(0f, 0f, viewWidth,
+        Rect viewRect = new(0f, 0f, viewWidth,
             Mathf.Max(listRect.height, contentHeight));
         Widgets.BeginScrollView(listRect, ref apparelScroll, viewRect);
 
         int firstRow = Mathf.Max(0, Mathf.FloorToInt(apparelScroll.y / rowStride) - 1);
         int lastRow = Mathf.Min(rows,
             Mathf.CeilToInt((apparelScroll.y + listRect.height) / rowStride) + 1);
-
         for (int rowIndex = firstRow; rowIndex < lastRow; rowIndex++)
         {
             int firstIndex = rowIndex * columns;
@@ -245,18 +336,18 @@ public static class RandomApparelSettingsTabProvider
             {
                 ThingDef def = visible[index];
                 int column = index - firstIndex;
-                Rect tile = new Rect(column * (tileWidth + TileGap),
+                Rect tile = new(column * (tileWidth + TileGap),
                     rowIndex * rowStride, tileWidth, TileHeight);
 
-                bool inPool = settings.SourceDefNames.Contains(def.defName);
+                bool inPool = sourceDefNames.Contains(def.defName);
                 if (Widgets.ButtonInvisible(tile))
                 {
                     if (inPool)
-                        settings.SourceDefNames.RemoveAll(name => name == def.defName);
-                    else if (!settings.SourceDefNames.Contains(def.defName))
-                        settings.SourceDefNames.Add(def.defName);
+                        sourceDefNames.RemoveAll(name => name == def.defName);
+                    else if (!sourceDefNames.Contains(def.defName))
+                        sourceDefNames.Add(def.defName);
                     inPool = !inPool;
-                    LillyRandomApparelMod.SaveSettings();
+                    PersistPoolChanges(sourceDefNames, saveImmediately);
                 }
 
                 Widgets.DrawMenuSection(tile);
@@ -269,24 +360,25 @@ public static class RandomApparelSettingsTabProvider
                 bool previousWordWrap = Text.WordWrap;
                 Text.Anchor = TextAnchor.MiddleCenter;
                 Text.WordWrap = false;
-                Rect itemNameRect = new Rect(tile.x + 4f, tile.y + 98f,
+                Rect itemNameRect = new(tile.x + 4f, tile.y + 98f,
                     tile.width - 8f, 20f);
                 Widgets.Label(itemNameRect,
                     Text.ClampTextWithEllipsis(itemNameRect, def.LabelCap.ToString()));
 
-                string status = inPool
+                string state = inPool
                     ? "LillyRandomApparel_PoolEnabled".Translate()
                     : "LillyRandomApparel_PoolDisabled".Translate();
-                Rect statusRect = new Rect(tile.x + 4f, tile.y + 118f,
+                Rect statusRect = new(tile.x + 4f, tile.y + 118f,
                     tile.width - 8f, 20f);
-                Widgets.Label(statusRect, Text.ClampTextWithEllipsis(statusRect, status));
+                Widgets.Label(statusRect, Text.ClampTextWithEllipsis(statusRect, state));
                 Text.Anchor = previousAnchor;
                 Text.WordWrap = previousWordWrap;
 
                 TooltipHandler.TipRegion(tile,
-                    def.LabelCap + "\n" + def.defName + "\n" + GetModName(def) + "\n" + status);
+                    def.LabelCap + "\n" + def.defName + "\n" + GetModName(def) + "\n" + state);
             }
         }
+
         Widgets.EndScrollView();
     }
 
@@ -308,29 +400,73 @@ public static class RandomApparelSettingsTabProvider
             }
             catch (Exception)
             {
-                // Fall back to the Def icon for non-standard apparel graphics.
+                // Fall back to the source Def icon when a graphic uses an unsupported class.
             }
         }
+
         Widgets.DefIcon(rect, def, null, 1f, null, true);
     }
 
     private static void ChangeVisiblePool(
-        List<ThingDef> visible, RandomApparelSettings settings, bool include)
+        List<ThingDef> visible, List<string> sourceDefNames, bool include)
     {
-        settings.SourceDefNames ??= new List<string>();
         foreach (ThingDef def in visible)
         {
             if (include)
             {
-                if (!settings.SourceDefNames.Contains(def.defName))
-                    settings.SourceDefNames.Add(def.defName);
+                if (!sourceDefNames.Contains(def.defName))
+                    sourceDefNames.Add(def.defName);
             }
             else
             {
-                settings.SourceDefNames.RemoveAll(name => name == def.defName);
+                sourceDefNames.RemoveAll(name => name == def.defName);
             }
         }
+    }
+
+    private static void PersistPoolChanges(List<string> sourceDefNames, bool saveImmediately)
+    {
+        if (!saveImmediately)
+            return;
+
+        RandomApparelSettings settings = LillyRandomApparelMod.Settings;
+        if (settings == null)
+            return;
+
+        settings.SourceDefNames = sourceDefNames
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        settings.SourceDefNamesInitialized = true;
         LillyRandomApparelMod.SaveSettings();
+    }
+
+    private static bool MatchesLayerFilter(ThingDef def)
+    {
+        if (selectedLayerNames.Count == 0)
+            return true;
+
+        return def?.apparel?.layers != null
+            && def.apparel.layers.Any(layer => layer != null
+                && selectedLayerNames.Contains(layer.defName));
+    }
+
+    private static List<ApparelLayerDef> GetAvailableLayers()
+    {
+        if (cachedAvailableLayers != null)
+            return cachedAvailableLayers;
+
+        cachedAvailableLayers = GetAllApparel()
+            .Where(def => def?.apparel?.layers != null)
+            .SelectMany(def => def.apparel.layers)
+            .Where(layer => layer != null)
+            .Distinct()
+            .OrderBy(layer => layer.drawOrder)
+            .ThenBy(layer => layer.label, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(layer => layer.defName, StringComparer.Ordinal)
+            .ToList();
+
+        return cachedAvailableLayers;
     }
 
     private static List<ThingDef> GetApparelForSelectedMod()
@@ -346,7 +482,7 @@ public static class RandomApparelSettingsTabProvider
     {
         return cachedAllApparel ??= DefDatabase<ThingDef>.AllDefsListForReading
             .Where(RandomTextureComp.IsCompatibleSource)
-            .OrderBy(def => GetModName(def), StringComparer.OrdinalIgnoreCase)
+            .OrderBy(GetModName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(def => def.defName, StringComparer.Ordinal)
             .ToList();
@@ -358,6 +494,7 @@ public static class RandomApparelSettingsTabProvider
     {
         if (string.IsNullOrWhiteSpace(search))
             return true;
+
         return (def.label ?? string.Empty).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0
             || def.defName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
     }

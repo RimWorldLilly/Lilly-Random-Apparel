@@ -1,19 +1,18 @@
 # Lilly Random Apparel
 
-RimWorld 1.7 standalone random apparel mod.
+RimWorld 1.7 random apparel mod.
 
 - [한국어 설명](README.ko.md)
 - [English documentation](README.en.md)
 
 ## Mod-owned content
 
-- Random apparel Def and abstract apparel bases
-- Dedicated apparel layer and storage category
-- Dedicated unpowered tailoring workbench and implied recipes
-- Random texture source pool and per-item appearance selection
-- Independent Stat Base, Equipped Stat Factor, and Equipped Stat Offset settings
-- Standalone texture-pool and stat-management windows in Mod Options
+- Random apparel Def, dedicated apparel layer, storage category, and unpowered tailoring bench
+- Random texture source pool and per-item source appearance selection
+- Lilly Framework-powered stat settings, recipe-worktable selection, and multiple presets
+- Enlarged texture manager with transactional Apply/Cancel editing and a right-side worn-layer filter
+- Matching source textures for worn, ground, and inventory graphics
 
-Lilly-Clothes and Lilly Framework are optional. When Lilly-Clothes is also installed, its Apparel Preset Manager can optionally expose this mod's texture-pool window as a tab. Stats, Defs, crafting recipes, and workbench ownership remain in this repository.
+Lilly Framework is a required dependency. Lilly-Clothes is optional; when both mods are installed, its Apparel Preset Manager can expose this mod's texture manager as a convenience tab.
 
 The legacy random apparel DefName and item Scribe keys are preserved for save compatibility.

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
-using RimWorld;
+using Lilly.Framework.UI;
+using Lilly.Framework.Settings;
 using Verse;
 
 namespace Lilly.RandomApparel;
@@ -11,14 +12,19 @@ namespace Lilly.RandomApparel;
 public sealed class LillyRandomApparelMod : Mod
 {
     public const string PackageId = "Lilly.RandomApparel";
+    private const string ApparelDefName = "LillyClothes_RandomTextureApparel";
     public static LillyRandomApparelMod Instance { get; private set; }
     public static RandomApparelSettings Settings { get; private set; }
+
+    private readonly RandomApparelFrameworkSettingsHost frameworkSettingsHost;
 
     public LillyRandomApparelMod(ModContentPack content) : base(content)
     {
         Instance = this;
         Settings = GetSettings<RandomApparelSettings>();
         Settings.EnsureDefaults();
+        frameworkSettingsHost = new RandomApparelFrameworkSettingsHost(this);
+
         new Harmony(PackageId).PatchAll(Assembly.GetExecutingAssembly());
         LongEventHandler.ExecuteWhenFinished(InitializeSettings);
     }
@@ -29,47 +35,20 @@ public sealed class LillyRandomApparelMod : Mod
     public override void DoSettingsWindowContents(UnityEngine.Rect inRect)
     {
         const float gap = 8f;
-        const float buttonHeight = 34f;
+        const float buttonHeight = 38f;
         float halfWidth = (inRect.width - gap) * 0.5f;
 
         UnityEngine.Rect poolRect = new(inRect.x, inRect.y, halfWidth, buttonHeight);
-        UnityEngine.Rect statsRect = new(poolRect.xMax + gap, inRect.y, halfWidth, buttonHeight);
+        UnityEngine.Rect settingsRect = new(poolRect.xMax + gap, inRect.y, halfWidth, buttonHeight);
+
         if (Widgets.ButtonText(poolRect, "LillyRandomApparel_OpenTexturePool".Translate()))
             Find.WindowStack.Add(new RandomApparelTexturePoolWindow());
-        if (Widgets.ButtonText(statsRect, "LillyRandomApparel_OpenStatSettings".Translate()))
-            Find.WindowStack.Add(new RandomApparelStatSettingsWindow());
 
-        Widgets.Label(new UnityEngine.Rect(inRect.x, inRect.y + 40f, inRect.width, 40f),
+        if (Widgets.ButtonText(settingsRect, "LillyRandomApparel_OpenEquipmentSettings".Translate()))
+            Find.WindowStack.Add(new EquipmentSettingsWindow(frameworkSettingsHost));
+
+        Widgets.Label(new UnityEngine.Rect(inRect.x, inRect.y + 46f, inRect.width, 42f),
             "LillyRandomApparel_SettingsHint".Translate());
-
-        float actionY = inRect.y + 88f;
-        UnityEngine.Rect registerRect = new(inRect.x, actionY, inRect.width, buttonHeight);
-        if (Widgets.ButtonText(registerRect, "LillyRandomApparel_RegisterAllRecipes".Translate()))
-        {
-            int recipes = RandomApparelRecipeManager.RegisterAll(
-                out int workbenches, out int bills);
-            Messages.Message(
-                "LillyRandomApparel_RegisterAllResult".Translate(recipes, workbenches, bills),
-                recipes > 0 ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput,
-                false);
-        }
-
-        UnityEngine.Rect removeRect = new(
-            inRect.x, actionY + buttonHeight + 6f, inRect.width, buttonHeight);
-        if (Widgets.ButtonText(removeRect, "LillyRandomApparel_RemoveAllRecipes".Translate()))
-        {
-            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                "LillyRandomApparel_ConfirmRemoveAllRecipes".Translate(),
-                () =>
-                {
-                    RandomApparelRecipeManager.RemoveAll(
-                        out int workbenches, out int bills);
-                    Messages.Message(
-                        "LillyRandomApparel_RemoveAllResult".Translate(workbenches, bills),
-                        MessageTypeDefOf.PositiveEvent, false);
-                },
-                true));
-        }
     }
 
     private void InitializeSettings()
@@ -105,6 +84,7 @@ public sealed class LillyRandomApparelMod : Mod
                         changed = true;
                     }
                 }
+
                 if (Settings.SourceDefNames.Count > 0)
                 {
                     Settings.SourceDefNamesInitialized = true;
@@ -113,11 +93,73 @@ public sealed class LillyRandomApparelMod : Mod
             }
         }
 
+        bool statsMigrated = MigrateLegacyStatSettings();
         Settings.EnsureDefaults();
-        RandomApparelStatApplier.ApplyCurrentSettings();
+        frameworkSettingsHost.PresetLibrary.EnsureDefaults();
+
+        // The Framework applies only this mod's apparel Def and synchronizes implied recipes.
+        frameworkSettingsHost.ApplyTargets(frameworkSettingsHost.GetTargets().ToList());
         RandomApparelRecipeManager.RefreshRecipes();
-        if (changed)
+
+        if (changed || statsMigrated)
             WriteSettings();
+    }
+
+    private static bool MigrateLegacyStatSettings()
+    {
+        if (Settings == null || Settings.FrameworkPresetMigrationCompleted)
+            return false;
+
+        EquipmentPresetLibrary library = Settings.FrameworkPresetLibrary;
+        library.EnsureDefaults();
+        EquipmentSettingsProfile profile = library.GetDefaultPreset()?.Profile;
+        if (profile == null)
+            return false;
+
+        MigrateStatGroup(Settings.StatBaseSettings, profile.StatBases);
+        MigrateStatGroup(Settings.StatFactorSettings, profile.StatFactors);
+        MigrateStatGroup(Settings.StatOffsetSettings, profile.StatOffsets);
+
+        // The dedicated tailoring bench remains the initial recipe user.
+        if (profile.RecipeUserMode == EquipmentRecipeUserMode.KeepOriginal)
+        {
+            profile.RecipeUserMode = EquipmentRecipeUserMode.Replace;
+            profile.RecipeUserDefNames = new List<string>
+            {
+                "LillyRandomApparel_TailoringBench"
+            };
+        }
+
+        Settings.FrameworkPresetMigrationCompleted = true;
+        return true;
+    }
+
+    private static void MigrateStatGroup(
+        IEnumerable<RandomApparelStatValueSetting> legacy,
+        List<EquipmentStatValue> destination)
+    {
+        foreach (RandomApparelStatValueSetting oldEntry in legacy
+            ?? Enumerable.Empty<RandomApparelStatValueSetting>())
+        {
+            if (oldEntry == null || !oldEntry.Enabled
+                || string.IsNullOrWhiteSpace(oldEntry.StatDefName))
+                continue;
+
+            EquipmentStatValue entry = destination.FirstOrDefault(item =>
+                item != null && string.Equals(item.StatDefName,
+                    oldEntry.StatDefName, StringComparison.Ordinal));
+            if (entry == null)
+            {
+                entry = new EquipmentStatValue(oldEntry.StatDefName);
+                destination.Add(entry);
+            }
+
+            if (entry.Mode != EquipmentStatMode.KeepOriginal)
+                continue;
+
+            entry.Mode = EquipmentStatMode.SetValue;
+            entry.Value = oldEntry.Value;
+        }
     }
 
     private static bool TryImportLegacyPool(out List<string> names)

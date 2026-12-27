@@ -1,9 +1,16 @@
+v0.2.2
+- [텍스처 렌더링] Thing.Graphic에도 아이템별 원본 텍스처를 적용해 바닥 및 인벤토리 그래픽 복구.
+- [의존성] Lilly Framework를 필수 런타임 및 빌드 의존성으로 변경.
+- [설정/UI] 독립 스탯 창을 Framework Equipment Settings 프리셋 창으로 통합.
+- [마이그레이션] 기존 Stat Base / Equipped Factor / Equipped Offset을 기본 Framework 프리셋으로 1회 이전.
+- [제작] 전역 및 작업대 Gizmo Bill 일괄 등록/제거를 제거하고 Framework Recipe Worktables 탭으로 연결.
+- [텍스처/UI] 적용/취소를 추가해 임시 편집 후 저장하도록 변경.
+- [텍스처/UI] 창 크기를 확대하고 오른쪽에 다중 선택 가능한 착용 레이어 필터 추가.
 v0.2.1
 - [UI] Replaced missing body-type labels with the corresponding DefName in the preview dropdown and menu.
 v0.2.0
-- [Independence] Removed required dependency on Lilly-Clothes and Lilly Framework.
+- [Independence] Removed required dependency on Lilly-Clothes.
 - [Defs] Added independent apparel base, apparel layer, storage category, and dedicated tailoring workbench.
 - [Stats] Added independent Stat Base, Equipped Factor, and Equipped Offset settings.
-- [Crafting] Added recipe and Bill registration/removal for the owned workbench.
 - [UI] Added standalone texture-pool and stat-settings windows in Mod Options.
 - [Integration] Lilly-Clothes preset tab remains optional and shares only the texture-pool UI.
