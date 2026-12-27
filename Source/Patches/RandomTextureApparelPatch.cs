@@ -14,7 +14,7 @@ internal static class RandomTextureApparelWornGraphicPatch
     private static bool Prefix(Apparel apparel, BodyTypeDef bodyType,
         ref ApparelGraphicRecord rec, ref bool __result)
     {
-        if (!RandomTextureRenderDiagnostics.IsRandomApparel(apparel))
+        if (!RandomTextureRenderDiagnostics.HasRandomTextureComponent(apparel))
             return true;
 
         RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
@@ -43,7 +43,7 @@ internal static class RandomTextureApparelWornGraphicPatch
         __result = true;
         RandomTextureRenderDiagnostics.LogOnce(
             "WORN_GETTER_APPLIED", apparel, sourceName, path, bodyType?.defName,
-            "Random-Apparel Prefix assigned the ApparelGraphicRecord and skipped vanilla getter.");
+            "RandomTextureComp Prefix assigned the ApparelGraphicRecord and skipped the vanilla getter.");
         return false;
     }
 }
@@ -70,7 +70,7 @@ internal static class RandomTextureApparelRenderNodeGraphicPatch
         ref IEnumerable<Graphic> __result)
     {
         Apparel apparel = __instance?.apparel;
-        if (apparel?.def?.defName != RandomTextureRenderTrace.RandomApparelDefName)
+        if (apparel?.TryGetComp<RandomTextureComp>() == null)
             return;
 
         string previousPath = RandomTextureRenderTrace.DescribePaths(__result);
@@ -118,7 +118,7 @@ internal static class RandomTextureRenderNodeCacheTracePatch
     {
         __state = false;
         if (__instance is not PawnRenderNode_Apparel node
-            || node.apparel?.def?.defName != RandomTextureRenderTrace.RandomApparelDefName)
+            || node.apparel?.TryGetComp<RandomTextureComp>() == null)
             return;
 
         bool initialized = InitializedField != null

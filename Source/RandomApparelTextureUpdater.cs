@@ -7,8 +7,6 @@ namespace Lilly.RandomApparel;
 
 internal static class RandomApparelTextureUpdater
 {
-    private const string RandomApparelDefName = "LillyClothes_RandomTextureApparel";
-
     public static int CountExistingApparel()
     {
         return CollectExistingApparel().Count;
@@ -57,8 +55,7 @@ internal static class RandomApparelTextureUpdater
         if (Current.ProgramState != ProgramState.Playing)
             return result;
 
-        ThingDef apparelDef = DefDatabase<ThingDef>.GetNamedSilentFail(RandomApparelDefName);
-        if (apparelDef == null || Find.Maps == null || Find.Maps.Count == 0)
+        if (Find.Maps == null || Find.Maps.Count == 0)
             return result;
 
         HashSet<Thing> uniqueApparel = new();
@@ -69,13 +66,12 @@ internal static class RandomApparelTextureUpdater
 
             List<Thing> mapApparel = new();
             ThingOwnerUtility.GetAllThingsRecursively(
-                map, ThingRequest.ForDef(apparelDef), mapApparel,
+                map, ThingRequest.ForGroup(ThingRequestGroup.Apparel), mapApparel,
                 allowUnreal: true, passCheck: null, alsoGetSpawnedThings: true);
 
             foreach (Thing thing in mapApparel)
             {
-                if (thing != null && !thing.Destroyed
-                    && thing.def == apparelDef
+                if (thing is Apparel && !thing.Destroyed
                     && thing.TryGetComp<RandomTextureComp>() != null)
                 {
                     uniqueApparel.Add(thing);

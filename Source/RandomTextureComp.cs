@@ -41,7 +41,8 @@ public class RandomTextureComp : ThingComp
         if (!string.IsNullOrWhiteSpace(legacySelectedPath))
         {
             ThingDef migrated = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(def =>
-                def?.apparel != null
+                def != parent?.def
+                && def?.apparel != null
                 && (def.apparel.wornGraphicPath == legacySelectedPath
                     || def.graphicData?.texPath == legacySelectedPath));
             if (migrated != null)
@@ -58,7 +59,7 @@ public class RandomTextureComp : ThingComp
         List<ThingDef> available = configuredNames
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsCompatibleSource).ToList();
+            .Where(IsCompatibleSourceForThisItem).ToList();
         if (available.Count > 0)
             selectedSourceDefName = available.RandomElement().defName;
     }
@@ -69,7 +70,7 @@ public class RandomTextureComp : ThingComp
             return false;
 
         List<ThingDef> alternatives = candidates
-            .Where(def => IsCompatibleSource(def)
+            .Where(def => IsCompatibleSourceForThisItem(def)
                 && !string.Equals(def.defName, selectedSourceDefName,
                     System.StringComparison.Ordinal))
             .ToList();
@@ -79,6 +80,11 @@ public class RandomTextureComp : ThingComp
         selectedSourceDefName = alternatives.RandomElement().defName;
         legacySelectedPath = null;
         return true;
+    }
+
+    private bool IsCompatibleSourceForThisItem(ThingDef def)
+    {
+        return def != null && def != parent?.def && IsCompatibleSource(def);
     }
 
     public static bool IsCompatibleSource(ThingDef def)

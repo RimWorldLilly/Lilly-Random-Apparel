@@ -7,12 +7,11 @@ namespace Lilly.RandomApparel;
 
 internal static class RandomTextureRenderDiagnostics
 {
-    private const string RandomApparelDefName = "LillyClothes_RandomTextureApparel";
     private static readonly HashSet<string> LoggedEvents = new(StringComparer.Ordinal);
 
-    public static bool IsRandomApparel(Apparel apparel)
+    public static bool HasRandomTextureComponent(Apparel apparel)
     {
-        return apparel?.def?.defName == RandomApparelDefName;
+        return apparel?.TryGetComp<RandomTextureComp>() != null;
     }
 
     public static void LogOnce(
@@ -39,6 +38,7 @@ internal static class RandomTextureRenderDiagnostics
         Log.Message("[Lilly Random Apparel][TextureTrace] " + stage
             + ": thingID=" + apparel.thingIDNumber
             + "; itemDef=" + apparel.def?.defName
+            + "; itemMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>")
             + "; selectedSourceDef=" + (selectedSourceDefName ?? "<none>")
             + "; sourceWornGraphicPath=" + (apparel.WornGraphicPath ?? "<null>")
             + "; bodyType=" + (bodyType ?? "<none>")

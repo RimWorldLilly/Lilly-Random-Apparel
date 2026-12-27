@@ -10,8 +10,6 @@ namespace Lilly.RandomApparel;
 
 internal static class RandomTextureRenderTrace
 {
-    internal const string RandomApparelDefName = "LillyClothes_RandomTextureApparel";
-
     private static readonly Dictionary<int, string> LastItemGraphicStates = new();
 
     internal static void LogPatchStatus()
@@ -120,7 +118,9 @@ internal static class RandomTextureRenderTrace
             + (applied ? "APPLIED" : "FALLBACK")
             + " itemId=" + apparel.thingIDNumber
             + " apparelDef=" + apparel.def?.defName
+            + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>")
             + " pawn=" + (pawn?.LabelShort ?? "<none>")
+            + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>")
             + " sourceDef=" + (sourceDefName ?? "<none>")
             + " bodyType=" + (bodyTypeName ?? "<none>")
             + " previousResult=[" + (previousPath ?? "<null>") + "]"
@@ -131,7 +131,7 @@ internal static class RandomTextureRenderTrace
     internal static void LogCachedNode(PawnRenderNode_Apparel node)
     {
         Apparel apparel = node?.apparel;
-        if (apparel?.def?.defName != RandomApparelDefName)
+        if (apparel?.TryGetComp<RandomTextureComp>() == null)
             return;
 
         Pawn pawn = node.tree?.pawn;
@@ -186,6 +186,7 @@ internal static class RandomTextureRenderTrace
         Log.Message(
             "[Lilly Random Apparel][TextureTrace] ITEM_GRAPHIC " + state
             + " itemId=" + apparel.thingIDNumber
-            + " apparelDef=" + apparel.def?.defName);
+            + " apparelDef=" + apparel.def?.defName
+            + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>"));
     }
 }
