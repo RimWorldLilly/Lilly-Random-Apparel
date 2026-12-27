@@ -1,4 +1,5 @@
 v0.4.68
+- [빌드 수정] Framework TargetPicker 호스트에 SelectAllTargetsByDefault 기본값을 명시해 인터페이스 구현 누락 해결.
 - [추가/적용 대상] Lilly Framework의 TargetPicker를 연결하고, 프리셋 할당 후보를 기존 설정 탭의 Apply 대상과 분리.
 - [추가/Def 컴포넌트] 프리셋에 연결된 Apparel Def에 RandomTextureComp, 무기 Def에 RandomTextureWeaponComp를 자동 삽입. 기존 게임 내 아이템에도 누락된 컴포넌트를 안전하게 추가.
 - [추가/무기 텍스처] Thing.Graphic을 통해 무기 바닥, 인벤토리 및 폰 장착 그래픽에 원본 Def의 GraphicData 적용.

@@ -123,6 +123,8 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
     public IEnumerable<ThingDef> GetTargetPickerTargets() =>
         RandomTextureTargetComponentManager.GetTargetPickerTargets();
 
+    public bool SelectAllTargetsByDefault => false;
+
     public override IEnumerable<ThingDef> GetTargets()
     {
         ThingDef apparel = DefDatabase<ThingDef>.GetNamedSilentFail(
