@@ -38,7 +38,6 @@ public sealed class RandomApparelStatSettingsWindow : Window
             return;
         }
 
-        settings.EnsureDefaults();
         Rect content = inRect.ContractedBy(8f);
         Widgets.Label(new Rect(content.x, content.y, content.width, 28f),
             "LillyRandomApparel_StatSettingsTitle".Translate());
