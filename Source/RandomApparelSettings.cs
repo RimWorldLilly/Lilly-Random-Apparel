@@ -5,16 +5,48 @@ using Verse;
 
 namespace Lilly.RandomApparel;
 
+public sealed class RandomApparelStatValueSetting : IExposable
+{
+    public string StatDefName;
+    public bool Enabled;
+    public float Value;
+
+    public RandomApparelStatValueSetting()
+    {
+    }
+
+    public RandomApparelStatValueSetting(string statDefName, float value)
+    {
+        StatDefName = statDefName;
+        Value = value;
+        Enabled = false;
+    }
+
+    public void ExposeData()
+    {
+        Scribe_Values.Look(ref StatDefName, "statDefName");
+        Scribe_Values.Look(ref Enabled, "enabled", false);
+        Scribe_Values.Look(ref Value, "value", 0f);
+    }
+}
+
 public sealed class RandomApparelSettings : ModSettings
 {
     public List<string> SourceDefNames = new();
     public bool SourceDefNamesInitialized;
+
+    public List<RandomApparelStatValueSetting> StatBaseSettings = new();
+    public List<RandomApparelStatValueSetting> StatFactorSettings = new();
+    public List<RandomApparelStatValueSetting> StatOffsetSettings = new();
 
     public override void ExposeData()
     {
         base.ExposeData();
         Scribe_Collections.Look(ref SourceDefNames, "randomTextureSourceDefNames", LookMode.Value);
         Scribe_Values.Look(ref SourceDefNamesInitialized, "randomTextureSourceDefNamesInitialized", false);
+        Scribe_Collections.Look(ref StatBaseSettings, "randomApparelStatBaseSettings", LookMode.Deep);
+        Scribe_Collections.Look(ref StatFactorSettings, "randomApparelStatFactorSettings", LookMode.Deep);
+        Scribe_Collections.Look(ref StatOffsetSettings, "randomApparelStatOffsetSettings", LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
             EnsureDefaults();
     }
@@ -22,11 +54,48 @@ public sealed class RandomApparelSettings : ModSettings
     public void EnsureDefaults()
     {
         SourceDefNames ??= new List<string>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var seenNames = new HashSet<string>(StringComparer.Ordinal);
         SourceDefNames = SourceDefNames
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => name.Trim())
-            .Where(seen.Add)
+            .Where(seenNames.Add)
             .ToList();
+
+        StatBaseSettings ??= new List<RandomApparelStatValueSetting>();
+        StatFactorSettings ??= new List<RandomApparelStatValueSetting>();
+        StatOffsetSettings ??= new List<RandomApparelStatValueSetting>();
+        if (DefDatabase<StatDef>.AllDefsListForReading.Count == 0)
+            return;
+
+        EnsureStatEntries(StatBaseSettings, 0f);
+        EnsureStatEntries(StatFactorSettings, 1f);
+        EnsureStatEntries(StatOffsetSettings, 0f);
+    }
+
+    private static void EnsureStatEntries(
+        List<RandomApparelStatValueSetting> entries, float defaultValue)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        entries.RemoveAll(entry => entry == null
+            || string.IsNullOrWhiteSpace(entry.StatDefName)
+            || !seen.Add(entry.StatDefName));
+
+        foreach (StatDef stat in DefDatabase<StatDef>.AllDefsListForReading)
+        {
+            if (stat != null && seen.Add(stat.defName))
+                entries.Add(new RandomApparelStatValueSetting(stat.defName, defaultValue));
+        }
+
+        entries.Sort((left, right) =>
+        {
+            StatDef leftDef = DefDatabase<StatDef>.GetNamedSilentFail(left.StatDefName);
+            StatDef rightDef = DefDatabase<StatDef>.GetNamedSilentFail(right.StatDefName);
+            int compare = string.Compare(
+                leftDef?.label ?? left.StatDefName,
+                rightDef?.label ?? right.StatDefName,
+                StringComparison.OrdinalIgnoreCase);
+            return compare != 0 ? compare
+                : string.Compare(left.StatDefName, right.StatDefName, StringComparison.Ordinal);
+        });
     }
 }
