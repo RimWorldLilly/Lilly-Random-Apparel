@@ -60,7 +60,7 @@ public sealed class LillyRandomApparelMod : Mod
         if (Widgets.ButtonText(removeRect, "LillyRandomApparel_RemoveAllRecipes".Translate()))
         {
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                "LillyRandomApparel_RemoveAllRecipes".Translate(),
+                "LillyRandomApparel_ConfirmRemoveAllRecipes".Translate(),
                 () =>
                 {
                     RandomApparelRecipeManager.RemoveAll(
