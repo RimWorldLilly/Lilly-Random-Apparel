@@ -1,3 +1,5 @@
+v0.2.1
+- [UI] Replaced missing body-type labels with the corresponding DefName in the preview dropdown and menu.
 v0.2.0
 - [Independence] Removed required dependency on Lilly-Clothes and Lilly Framework.
 - [Defs] Added independent apparel base, apparel layer, storage category, and dedicated tailoring workbench.
