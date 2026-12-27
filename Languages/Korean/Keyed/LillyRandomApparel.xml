@@ -23,6 +23,10 @@
   <LillyRandomApparel_ModSearch>모드 검색</LillyRandomApparel_ModSearch>
   <LillyRandomApparel_SearchLabel>검색 :</LillyRandomApparel_SearchLabel>
   <LillyRandomApparel_AllMods>모든 모드</LillyRandomApparel_AllMods>
+  <LillyRandomApparel_PoolFilterLabel>선택 상태:</LillyRandomApparel_PoolFilterLabel>
+  <LillyRandomApparel_PoolFilterAll>전체</LillyRandomApparel_PoolFilterAll>
+  <LillyRandomApparel_PoolFilterSelected>선택됨</LillyRandomApparel_PoolFilterSelected>
+  <LillyRandomApparel_PoolFilterNotSelected>선택 안 됨</LillyRandomApparel_PoolFilterNotSelected>
   <LillyRandomApparel_PoolCount>랜덤 풀 {0}개 / 현재 표시 {1}개</LillyRandomApparel_PoolCount>
   <LillyRandomApparel_PoolEnabled>랜덤 풀에 포함됨 · 클릭하여 제외</LillyRandomApparel_PoolEnabled>
   <LillyRandomApparel_PoolDisabled>랜덤 풀에 없음 · 클릭하여 추가</LillyRandomApparel_PoolDisabled>

@@ -23,6 +23,10 @@
   <LillyRandomApparel_ModSearch>Search mods</LillyRandomApparel_ModSearch>
   <LillyRandomApparel_SearchLabel>Search:</LillyRandomApparel_SearchLabel>
   <LillyRandomApparel_AllMods>All mods</LillyRandomApparel_AllMods>
+  <LillyRandomApparel_PoolFilterLabel>Selection:</LillyRandomApparel_PoolFilterLabel>
+  <LillyRandomApparel_PoolFilterAll>All</LillyRandomApparel_PoolFilterAll>
+  <LillyRandomApparel_PoolFilterSelected>Selected</LillyRandomApparel_PoolFilterSelected>
+  <LillyRandomApparel_PoolFilterNotSelected>Not selected</LillyRandomApparel_PoolFilterNotSelected>
   <LillyRandomApparel_PoolCount>{0} in random pool / {1} currently visible</LillyRandomApparel_PoolCount>
   <LillyRandomApparel_PoolEnabled>In random pool · click to remove</LillyRandomApparel_PoolEnabled>
   <LillyRandomApparel_PoolDisabled>Not in random pool · click to add</LillyRandomApparel_PoolDisabled>

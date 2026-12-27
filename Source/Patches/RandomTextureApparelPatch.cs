@@ -8,21 +8,24 @@ namespace Lilly.RandomApparel.Patches;
 [HarmonyPatch(typeof(ApparelGraphicRecordGetter), nameof(ApparelGraphicRecordGetter.TryGetGraphicApparel))]
 internal static class RandomTextureApparelWornGraphicPatch
 {
-    private static bool Prefix(Apparel apparel, BodyTypeDef bodyType,
-        ref ApparelGraphicRecord rec, ref bool __result)
+    // Run after other postfixes so the per-item source appearance is the final apparel record.
+    [HarmonyPostfix]
+    [HarmonyPriority(Priority.Last)]
+    private static void Postfix(Apparel __0, BodyTypeDef __1,
+        ref ApparelGraphicRecord __2, ref bool __result)
     {
+        Apparel apparel = __0;
         RandomTextureComp comp = apparel?.TryGetComp<RandomTextureComp>();
         ThingDef sourceDef = comp?.SelectedSourceDef;
         if (!RandomTextureComp.IsCompatibleSource(sourceDef))
-            return true;
+            return;
 
-        Graphic graphic = RandomTextureGraphicUtility.GetWornGraphic(apparel, sourceDef, bodyType);
+        Graphic graphic = RandomTextureGraphicUtility.GetWornGraphic(apparel, sourceDef, __1);
         if (graphic == null)
-            return true;
+            return;
 
-        rec = new ApparelGraphicRecord(graphic, apparel);
+        __2 = new ApparelGraphicRecord(graphic, apparel);
         __result = true;
-        return false;
     }
 }
 

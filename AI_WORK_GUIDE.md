@@ -52,6 +52,7 @@
 - Tile clicks and add/remove-all-visible actions change only the supplied working list; save only in the live integration view or on standalone Apply.
 - Apparel tiles are click surfaces with selected-state highlighting; do not add child checkboxes.
 - Keep row virtualization. Do not create per-item button objects for every Def.
+- Provide an apparel-pool state filter for All, Selected, and Not selected. Bulk add/remove affects only the currently filtered visible items.
 - Body-type lookup tries the selected body type, then Thin, then the unsuffixed path.
 
 ## Random texture rendering
@@ -59,6 +60,7 @@
 - RandomTextureComp stores one source apparel DefName per created item.
 - Keep the source Def selection fixed for that item after creation and after save/load.
 - Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
+- Override the final ApparelGraphicRecordGetter result with a Last-priority postfix using positional Harmony arguments (__0, __1, __2). This ensures the per-item source record is written after other postfixes.
 - For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution.
 - For ground/inventory item graphics use sourceDef.graphicData.texPath, falling back to source apparel wornGraphicPath.
 - Do not mutate the shared random apparel ThingDef graphics per item.

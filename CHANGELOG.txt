@@ -1,3 +1,7 @@
+v0.2.6
+- [UI/텍스처 풀] 전체, 선택됨, 선택 안 됨 상태 필터를 추가. 표시 항목 전체 추가/제외는 현재 필터 결과에 적용.
+- [수정/착용 텍스처] ApparelGraphicRecordGetter 결과를 마지막에 보정하는 Postfix로 변경하고 인덱스 기반 인자 바인딩을 사용해 아이템 아이콘과 실제 착용 그래픽을 동일한 원본 선택으로 연결.
+
 v0.2.5
 - [분리/레시피 작업대 마이그레이션] 분리 전 공유되던 LillyClothes_TailoringBench 프리셋 참조를 LillyRandomApparel_TailoringBench로 1회 이전.
 - [호환] 모든 Random-Apparel 프리셋에 저장된 이전 작업대 이름만 교체하고 다른 사용자가 선택한 작업대는 보존.

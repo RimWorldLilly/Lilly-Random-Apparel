@@ -22,6 +22,14 @@ public static class RandomApparelSettingsTabProvider
     private static string modSearch = string.Empty;
     private static string apparelSearch = string.Empty;
     private static string selectedModName = string.Empty;
+    private enum TexturePoolFilter
+    {
+        All,
+        Selected,
+        NotSelected
+    }
+
+    private static TexturePoolFilter texturePoolFilter = TexturePoolFilter.All;
     private static string selectedBodyTypeName = "Thin";
     private static Rot4 previewDirection = Rot4.South;
     private static readonly HashSet<string> selectedLayerNames = new(StringComparer.Ordinal);
@@ -276,9 +284,29 @@ public static class RandomApparelSettingsTabProvider
             new Rect(content.x + 62f, content.y, searchWidth, 26f),
             apparelSearch ?? string.Empty);
 
+        float filterY = content.y + 31f;
+        Widgets.Label(new Rect(content.x, filterY, 70f, 26f),
+            "LillyRandomApparel_PoolFilterLabel".Translate());
+        Rect filterRect = new(content.x + 74f, filterY,
+            Mathf.Max(80f, content.width - 74f), 26f);
+        if (Widgets.ButtonText(filterRect, GetPoolFilterLabel()))
+        {
+            List<FloatMenuOption> options = new()
+            {
+                new FloatMenuOption("LillyRandomApparel_PoolFilterAll".Translate(),
+                    () => SetPoolFilter(TexturePoolFilter.All)),
+                new FloatMenuOption("LillyRandomApparel_PoolFilterSelected".Translate(),
+                    () => SetPoolFilter(TexturePoolFilter.Selected)),
+                new FloatMenuOption("LillyRandomApparel_PoolFilterNotSelected".Translate(),
+                    () => SetPoolFilter(TexturePoolFilter.NotSelected))
+            };
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
         List<ThingDef> visible = GetApparelForSelectedMod()
             .Where(def => MatchesSearch(def, apparelSearch))
             .Where(MatchesLayerFilter)
+            .Where(def => MatchesPoolFilter(def, sourceDefNames))
             .ToList();
 
         Rect countRect = new(content.x + 66f + searchWidth, content.y,
@@ -286,7 +314,7 @@ public static class RandomApparelSettingsTabProvider
         Widgets.Label(countRect,
             "LillyRandomApparel_PoolCount".Translate(sourceDefNames.Count, visible.Count));
 
-        float bulkY = content.y + 31f;
+        float bulkY = filterY + 31f;
         const float bulkGap = 6f;
         float bulkWidth = (content.width - bulkGap) * 0.5f;
         Rect addRect = new(content.x, bulkY, bulkWidth, 27f);
@@ -437,6 +465,33 @@ public static class RandomApparelSettingsTabProvider
             settings.FrameworkPresetLibrary.ActivePresetId,
             sourceDefNames);
         LillyRandomApparelMod.SaveSettings();
+    }
+
+    private static string GetPoolFilterLabel()
+    {
+        return texturePoolFilter switch
+        {
+            TexturePoolFilter.Selected => "LillyRandomApparel_PoolFilterSelected".Translate(),
+            TexturePoolFilter.NotSelected => "LillyRandomApparel_PoolFilterNotSelected".Translate(),
+            _ => "LillyRandomApparel_PoolFilterAll".Translate()
+        };
+    }
+
+    private static void SetPoolFilter(TexturePoolFilter filter)
+    {
+        texturePoolFilter = filter;
+        apparelScroll = Vector2.zero;
+    }
+
+    private static bool MatchesPoolFilter(ThingDef def, List<string> sourceDefNames)
+    {
+        bool selected = sourceDefNames != null && sourceDefNames.Contains(def.defName);
+        return texturePoolFilter switch
+        {
+            TexturePoolFilter.Selected => selected,
+            TexturePoolFilter.NotSelected => !selected,
+            _ => true
+        };
     }
 
     private static bool MatchesLayerFilter(ThingDef def)

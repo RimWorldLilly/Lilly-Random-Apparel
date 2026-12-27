@@ -15,7 +15,7 @@ A random apparel mod for RimWorld 1.7. Lilly Framework is a required dependency.
 
 Open **Apparel settings and presets** from this mod's Mod Options, then select the **Texture Pool** tab. It has body-type and direction preview controls at the top, a mod list on the left, apparel icon tiles in the center, and a worn-layer filter on the right. Each equipment preset stores its own source apparel pool.
 
-Tile clicks and add/remove-all-visible actions modify the active preset's temporary working list. **Apply** writes the list to that preset. **Cancel** or closing the Equipment Settings window discards pending edits. The layer filter supports multiple selections; when one or more layers are selected, only apparel using at least one selected layer appears in the center grid.
+The selection-state filter can show All, Selected, or Not selected apparel. Add/remove-all-visible actions affect only the current results after search, worn-layer, and selection-state filters. Tile clicks and bulk changes modify the active preset's temporary working list. **Apply** writes the list to that preset. **Cancel** or closing the Equipment Settings window discards pending edits. The layer filter supports multiple selections; when one or more layers are selected, only apparel using at least one selected layer appears in the center grid.
 
 Body type and direction are preview-only. Existing items retain their saved source apparel selection.
 
@@ -43,7 +43,7 @@ Existing standalone stat settings are migrated once into the default preset. Ena
 
 ## Texture rendering
 
-Each random apparel item stores the source apparel DefName chosen when it is created. The same source texture is used for worn graphics and for ground and inventory graphics. Existing items keep their saved source selection even after the random pool changes.
+Each random apparel item stores the source apparel DefName chosen when it is created. The same source selection is used for the actual worn graphic and for ground and inventory icons. Existing items keep their saved source selection even after the random pool changes.
 
 ## Lilly-Clothes integration
 
