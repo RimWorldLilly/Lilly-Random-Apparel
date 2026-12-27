@@ -158,6 +158,5 @@ public sealed class LillyRandomApparelMod : Mod
     internal static void SaveSettings()
     {
         Instance?.WriteSettings();
-        RandomApparelStatApplier.ApplyCurrentSettings();
     }
 }
