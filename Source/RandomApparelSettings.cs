@@ -177,8 +177,6 @@ public sealed class RandomApparelSettings : ModSettings
         FrameworkPresetLibrary.EnsureDefaults();
         const string oldWorkbench = "LillyClothes_TailoringBench";
         const string newWorkbench = "LillyRandomApparel_TailoringBench";
-        bool changed = false;
-
         foreach (EquipmentPresetDefinition preset in FrameworkPresetLibrary.Presets
             ?? new List<EquipmentPresetDefinition>())
         {
@@ -194,13 +192,11 @@ public sealed class RandomApparelSettings : ModSettings
                     continue;
 
                 names[i] = newWorkbench;
-                changed = true;
             }
 
             var unique = new HashSet<string>(StringComparer.Ordinal);
-            int removed = names.RemoveAll(name =>
+            names.RemoveAll(name =>
                 string.IsNullOrWhiteSpace(name) || !unique.Add(name));
-            changed |= removed > 0;
         }
 
         FrameworkRecipeWorkbenchMigrationCompleted = true;
