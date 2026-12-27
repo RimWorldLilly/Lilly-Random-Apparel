@@ -287,21 +287,18 @@ public static class RandomApparelSettingsTabProvider
         float filterY = content.y + 31f;
         Widgets.Label(new Rect(content.x, filterY, 70f, 26f),
             "LillyRandomApparel_PoolFilterLabel".Translate());
-        Rect filterRect = new(content.x + 74f, filterY,
-            Mathf.Max(80f, content.width - 74f), 26f);
-        if (Widgets.ButtonText(filterRect, GetPoolFilterLabel()))
-        {
-            List<FloatMenuOption> options = new()
-            {
-                new FloatMenuOption("LillyRandomApparel_PoolFilterAll".Translate(),
-                    () => SetPoolFilter(TexturePoolFilter.All)),
-                new FloatMenuOption("LillyRandomApparel_PoolFilterSelected".Translate(),
-                    () => SetPoolFilter(TexturePoolFilter.Selected)),
-                new FloatMenuOption("LillyRandomApparel_PoolFilterNotSelected".Translate(),
-                    () => SetPoolFilter(TexturePoolFilter.NotSelected))
-            };
-            Find.WindowStack.Add(new FloatMenu(options));
-        }
+        float filterOptionsX = content.x + 74f;
+        float filterOptionsWidth = Mathf.Max(0f, content.width - 74f);
+        float filterOptionWidth = filterOptionsWidth / 3f;
+        DrawPoolFilterOption(
+            new Rect(filterOptionsX, filterY, filterOptionWidth, 26f),
+            "LillyRandomApparel_PoolFilterAll".Translate(), TexturePoolFilter.All);
+        DrawPoolFilterOption(
+            new Rect(filterOptionsX + filterOptionWidth, filterY, filterOptionWidth, 26f),
+            "LillyRandomApparel_PoolFilterSelected".Translate(), TexturePoolFilter.Selected);
+        DrawPoolFilterOption(
+            new Rect(filterOptionsX + filterOptionWidth * 2f, filterY, filterOptionWidth, 26f),
+            "LillyRandomApparel_PoolFilterNotSelected".Translate(), TexturePoolFilter.NotSelected);
 
         List<ThingDef> visible = GetApparelForSelectedMod()
             .Where(def => MatchesSearch(def, apparelSearch))
@@ -465,6 +462,21 @@ public static class RandomApparelSettingsTabProvider
             settings.FrameworkPresetLibrary.ActivePresetId,
             sourceDefNames);
         LillyRandomApparelMod.SaveSettings();
+    }
+
+    private static void DrawPoolFilterOption(Rect rect, string label, TexturePoolFilter filter)
+    {
+        bool selected = texturePoolFilter == filter;
+        Rect radioRect = new(rect.x + 3f, rect.y + 1f, 24f, 24f);
+        if (Widgets.RadioButton(new Vector2(radioRect.x, radioRect.y), selected))
+            SetPoolFilter(filter);
+
+        Rect labelRect = new(rect.x + 31f, rect.y, Mathf.Max(0f, rect.width - 31f), rect.height);
+        Widgets.Label(labelRect, label);
+        if (Widgets.ButtonInvisible(labelRect) && !selected)
+            SetPoolFilter(filter);
+
+        TooltipHandler.TipRegion(rect, label);
     }
 
     private static string GetPoolFilterLabel()
