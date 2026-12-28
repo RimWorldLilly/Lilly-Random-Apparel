@@ -54,7 +54,7 @@ Mod Options의 **의류 설정 및 프리셋**을 누르면 Lilly Framework의 �
 
 ## 적용 대상과 자동 컴포넌트 등록
 
-Lilly Framework의 **적용 대상** 탭은 모드 / ThingCategory / Def 아이콘 타일 3열 선택기를 제공합니다. 의류·악세사리와 무기를 선택할 수 있으며, 최초에는 모든 항목이 해제된 상태입니다. 선택한 항목을 하단의 **현재 프리셋에 대상 연결**로 연결하면 해당 Def에 장비 종류별 컴포넌트를 자동 삽입합니다.
+Lilly Framework의 **적용 대상** 탭은 모드 / ThingCategory / Def 아이콘 타일 / 커버 파츠 4열 선택기를 제공합니다. 대상 항목 열에는 Framework와 동일한 전체 / 체크됨 / 체크 안 됨 필터와 왼쪽 체크박스가 표시됩니다. 의류·악세사리와 무기를 선택할 수 있습니다. 기존 랜덤 텍스처 컴포넌트가 Def에 포함된 항목은 필수 선택으로 표시되어 해제할 수 없습니다. 여기에는 이 모드가 소유한 `LillyClothes_RandomTextureApparel` 랜덤 의상 Def도 포함됩니다. 그 외 후보는 최초에 해제된 상태이며 직접 선택해야 합니다. 선택한 항목을 하단의 **현재 프리셋에 대상 연결**로 연결하면 해당 Def에 장비 종류별 컴포넌트를 자동 삽입합니다.
 
 - Apparel 및 악세사리 Def: `RandomTextureCompProperties`
 - Weapon Def: `RandomTextureWeaponCompProperties`

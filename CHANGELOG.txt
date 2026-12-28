@@ -1,3 +1,9 @@
+v0.4.69
+- [수정/적용 대상] 후보 목록에서 자체 랜덤 의상 Def `LillyClothes_RandomTextureApparel`을 제외하던 조건 제거.
+- [추가/필수 선택] 기존 RandomTextureComp 또는 RandomTextureWeaponComp가 포함된 Def를 필수 체크 대상으로 공급해 해제 불가 상태 유지.
+- [통합/Framework] IEquipmentSettingsTargetPickerRequiredSelectionProvider를 구현하고 공통 4열 적용 대상 UI 및 항목 상태 필터 사용.
+- [문서] 자체 랜덤 의상 Def와 필수 컴포넌트 선택 동작을 한국어·영어 README, AI 작업 가이드, About에 반영.
+
 v0.4.68
 - [빌드 수정] Framework TargetPicker 호스트에 SelectAllTargetsByDefault 기본값을 명시해 인터페이스 구현 누락 해결.
 - [추가/적용 대상] Lilly Framework의 TargetPicker를 연결하고, 프리셋 할당 후보를 기존 설정 탭의 Apply 대상과 분리.

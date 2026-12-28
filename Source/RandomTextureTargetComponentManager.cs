@@ -19,6 +19,11 @@ internal static class RandomTextureTargetComponentManager
             .Where(IsSupportedTarget);
     }
 
+    public static IEnumerable<ThingDef> GetRequiredTargetPickerTargets()
+    {
+        return GetTargetPickerTargets().Where(HasRequiredTextureComponent);
+    }
+
     public static bool IsPresetManagedTarget(ThingDef target)
     {
         if (target == null)
@@ -93,17 +98,35 @@ internal static class RandomTextureTargetComponentManager
 
     private static bool IsSupportedTarget(ThingDef def)
     {
-        if (def == null || def.graphicData == null
-            || def.defName == "LillyClothes_RandomTextureApparel")
+        if (def == null)
             return false;
 
         if (def.IsApparel)
         {
-            return !string.IsNullOrWhiteSpace(def.apparel?.wornGraphicPath)
-                || !string.IsNullOrWhiteSpace(def.graphicData.texPath);
+            // Component-backed apparel remains eligible even when its source graphic
+            // metadata is incomplete. This includes this mod's own random apparel Def.
+            return def.GetCompProperties<RandomTextureCompProperties>() != null
+                || !string.IsNullOrWhiteSpace(def.apparel?.wornGraphicPath)
+                || !string.IsNullOrWhiteSpace(def.graphicData?.texPath);
         }
 
-        return def.IsWeapon && !string.IsNullOrWhiteSpace(def.graphicData.texPath);
+        if (def.IsWeapon)
+        {
+            return def.GetCompProperties<RandomTextureWeaponCompProperties>() != null
+                || !string.IsNullOrWhiteSpace(def.graphicData?.texPath);
+        }
+
+        return false;
+    }
+
+    private static bool HasRequiredTextureComponent(ThingDef def)
+    {
+        if (def == null)
+            return false;
+        if (def.IsApparel)
+            return def.GetCompProperties<RandomTextureCompProperties>() != null;
+        return def.IsWeapon
+            && def.GetCompProperties<RandomTextureWeaponCompProperties>() != null;
     }
 
     private static RandomTextureCompProperties EnsurePresetManagedApparelComp(ThingDef target)

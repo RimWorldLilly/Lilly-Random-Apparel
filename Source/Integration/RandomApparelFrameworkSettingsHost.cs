@@ -13,7 +13,8 @@ namespace Lilly.RandomApparel;
 internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPresetHostBase,
     IEquipmentSettingsWindowLifecycleHost,
     IEquipmentSettingsWorktableProvider,
-    IEquipmentSettingsTargetPickerProvider
+    IEquipmentSettingsTargetPickerProvider,
+    IEquipmentSettingsTargetPickerRequiredSelectionProvider
 {
     private List<string> workingTexturePool;
     private string workingTexturePoolPresetId;
@@ -124,6 +125,9 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
         RandomTextureTargetComponentManager.GetTargetPickerTargets();
 
     public bool SelectAllTargetsByDefault => false;
+
+    public IEnumerable<ThingDef> GetRequiredTargetPickerTargets() =>
+        RandomTextureTargetComponentManager.GetRequiredTargetPickerTargets();
 
     public override IEnumerable<ThingDef> GetTargets()
     {

@@ -22,7 +22,9 @@
 
 - Use EquipmentSettingsPresetHostBase and EquipmentSettingsWindow.
 - Persist EquipmentPresetLibrary in this mod's RandomApparelSettings.
-- `GetTargets()` remains limited to this mod's random apparel template Def because the common Stats and Recipe Worktables tabs must not apply to external targets. The host separately implements `IEquipmentSettingsTargetPickerProvider.GetTargetPickerTargets()` to list supported `ThingDef.IsApparel` and `ThingDef.IsWeapon` targets across loaded mods. Set `SelectAllTargetsByDefault => false` so first use does not connect every candidate to a preset.
+- `GetTargets()` remains limited to this mod's random apparel template Def because the common Stats and Recipe Worktables tabs must not apply to external targets. The host separately implements `IEquipmentSettingsTargetPickerProvider.GetTargetPickerTargets()` to list supported `ThingDef.IsApparel` and `ThingDef.IsWeapon` targets across loaded mods. Do not exclude `LillyClothes_RandomTextureApparel`: its existing RandomTextureComp is a valid TargetPicker candidate.
+- Set `SelectAllTargetsByDefault => false` so first use does not connect every ordinary candidate to a preset.
+- Implement `IEquipmentSettingsTargetPickerRequiredSelectionProvider.GetRequiredTargetPickerTargets()` to provide supported Defs that already contain the matching RandomTextureCompProperties or RandomTextureWeaponCompProperties. Framework keeps these component-backed candidates checked and prevents them being cleared, including XML-integrated targets and this mod's own random-apparel Def.
 - Enable only EquipmentSettingsFeatures.Stats and EquipmentSettingsFeatures.RecipeWorktables.
 - Use the Framework profile for Stat Base, Equipped Stat Factor, Equipped Stat Offset, and recipe worktable settings.
 - Migrate pre-Framework stat settings once into the default Framework preset. Preserve legacy ModSettings fields and Scribe keys for this migration.
@@ -33,7 +35,7 @@
 
 - Own the abstract apparel base and dedicated LillyRandomApparel_TailoringBench Def.
 - Keep the workbench manual, unpowered, 1x1, bill-enabled, and linkable to Tool Cabinets.
-- The host implements IEquipmentSettingsTargetPickerProvider for preset assignment candidates and IEquipmentSettingsWorktableProvider for its dedicated bench. `WriteSettings()` calls RandomTextureTargetComponentManager.SyncPresetManagedComponents before saving, so newly assigned candidates receive their type-specific component. Common settings Apply targets remain only the random apparel template.
+- The host implements IEquipmentSettingsTargetPickerProvider and IEquipmentSettingsTargetPickerRequiredSelectionProvider for preset candidates and mandatory component-backed targets, plus IEquipmentSettingsWorktableProvider for its dedicated bench. `WriteSettings()` calls RandomTextureTargetComponentManager.SyncPresetManagedComponents before saving, so newly assigned candidates receive their type-specific component. Common settings Apply targets remain only the random apparel template.
 - Register a dedicated WorkGiverDef for the tailoring bench: use WorkGiver_DoBill, set workType to Tailoring, and include LillyRandomApparel_TailoringBench in fixedBillGiverDefs. recipeMaker.recipeUsers alone does not register the pawn's work type or make the bench discoverable to the bill WorkGiver.
 - The Framework Recipe Worktables tab controls recipeMaker.recipeUsers for this mod's apparel Def.
 - Do not add global or per-workbench BillStack registration/removal buttons or gizmos.

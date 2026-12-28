@@ -53,7 +53,7 @@ When `Lilly-Apparel-Layer-Manager` applies layer ordering, it refreshes worn-app
 
 ## Target picker and automatic component registration
 
-The Lilly Framework **Target Picker** tab uses the shared Mod / ThingCategory / Def tile selector. It supports apparel and accessories as well as weapons. The candidate list starts with no items selected. After selecting the intended Defs, use **Assign Targets to Active Preset** in the footer to add the matching component to each Def.
+The Lilly Framework **Target Picker** tab uses the shared four-column Mod / ThingCategory / Def tile / covered-parts selector. The item grid uses the same Framework All / Checked / Unchecked filter and left-side checkboxes as other Framework lists. It supports apparel and accessories as well as weapons. Defs that already contain a random-texture component are marked as required selections and cannot be cleared. This includes this mod's own `LillyClothes_RandomTextureApparel` random-apparel Def. Other candidates start unselected and must be chosen explicitly. Use **Assign Targets to Active Preset** in the footer to add the matching component to each selected Def.
 
 - Apparel and accessory Defs receive `RandomTextureCompProperties`.
 - Weapon Defs receive `RandomTextureWeaponCompProperties`.

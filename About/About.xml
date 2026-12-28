@@ -29,7 +29,7 @@ Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Fra
 
 랜덤 텍스처 관리창은 Mod Options에서 직접 열 수 있습니다. 텍스처 풀에는 의류와 무기 원본을 함께 등록할 수 있으며, 각 컴포넌트는 자신의 장비 종류와 호환되는 원본만 선택합니다. 체형과 방향 미리보기, 모드별 목록, 착용 레이어 필터를 제공합니다. 타일 선택과 전체 추가/제외는 임시 편집이며 적용을 눌러야 저장됩니다. 취소하거나 창을 닫으면 변경을 버립니다.
 
-의류 설정 및 프리셋 창은 Framework의 공통 Equipment Settings UI를 사용합니다. 적용 대상 탭에서 다른 모드의 의류와 악세사리, 무기 Def를 프리셋에 연결할 수 있습니다. 연결된 Apparel Def에는 RandomTextureComp가, 무기 Def에는 RandomTextureWeaponComp가 자동 삽입됩니다. 기본 스탯, 착용 스탯 배율, 착용 스탯 오프셋과 레시피 작업대 설정은 기존 랜덤 의류 템플릿 Def에 계속 적용됩니다.
+의류 설정 및 프리셋 창은 Framework의 공통 Equipment Settings UI를 사용합니다. 적용 대상 탭에는 이 모드의 `LillyClothes_RandomTextureApparel` 랜덤 의상 Def와 다른 모드의 의류·악세사리·무기가 함께 표시됩니다. 이미 RandomTextureComp 또는 RandomTextureWeaponComp가 Def에 포함된 대상은 필수 선택으로 표시되어 해제할 수 없습니다. 다른 후보는 직접 선택해 프리셋에 연결할 수 있습니다. 연결된 Apparel Def에는 RandomTextureComp가, 무기 Def에는 RandomTextureWeaponComp가 자동 삽입됩니다. 기본 스탯, 착용 스탯 배율, 착용 스탯 오프셋과 레시피 작업대 설정은 기존 랜덤 의류 템플릿 Def에 계속 적용됩니다.
 
 각 컴포넌트 적용 아이템은 생성 시 원본 DefName을 저장합니다. Apparel은 착용 렌더 노드의 네 방향 그래픽과 아이템 그래픽을, 무기는 바닥·인벤토리·폰 장착 그래픽을 원본 Def의 GraphicData를 이용해 표시합니다. 기존 장비 재추첨 명령은 착용 중인 폰의 의류 렌더 캐시도 갱신합니다. 텍스처 풀 변경은 기존 아이템에 자동 적용되지 않습니다.
 
@@ -51,6 +51,8 @@ Apparel 및 악세사리:
 기존 Def에 comps 목록이 이미 있으면 새 comps 블록을 중복으로 만들지 말고 그 안에 li만 추가합니다. 적용 대상 탭에서 프리셋에 연결된 Def에는 해당 종류의 컴포넌트가 자동 삽입됩니다. 명시적으로 XML 컴포넌트를 추가한 외부 Def는 활성 프리셋을 공유하며, 적용 대상 탭으로 연결한 Def는 해당 프리셋의 텍스처 풀을 사용합니다. 의류 컴포넌트는 Apparel 원본만, 무기 컴포넌트는 Weapon 원본만 선택합니다. 악세사리는 RimWorld의 Apparel Def로 등록된 경우 의류 컴포넌트로 처리됩니다.
 
 [English]
+The Framework Target Picker uses four columns: mod, ThingCategory category, target Def tiles, and covered parts. The target item grid uses the shared Framework All / Checked / Unchecked status filters and left-side checkboxes. This mod's own `LillyClothes_RandomTextureApparel` random-apparel Def is included. Any supported Def that already contains RandomTextureComp or RandomTextureWeaponComp is kept checked as a required target and cannot be cleared.
+
 External apparel or weapon mods can add the matching component to an existing ThingDef comps list. The consumer mod must declare Lilly.RandomApparel as a required dependency and load after this mod.
 
 Apparel and accessories:
@@ -81,5 +83,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.4.68</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.4.69</modVersion>
 </ModMetaData>
