@@ -88,8 +88,8 @@
 - Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
 - For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution.
 - Patch RimWorld 1.7 PawnRenderNode_Apparel.GraphicsFor with a last-priority Postfix, not a Prefix. A competing Prefix may skip the original iterator, and another Postfix may replace its result. The saved per-item source must be assigned after those patches.
-- Trace PawnRenderNode.EnsureInitialized only when its private initialized flag is false or RecacheRequested is true. Do not log cache diagnostics on every draw request; compare the final node Graphics paths with the selected source's expected worn path.
-- At startup report Harmony registration and external patch owners for GraphicsFor, EnsureInitialized, ApparelGraphicRecordGetter.TryGetGraphicApparel, and Thing.Graphic. Use the [TextureTrace] marker to distinguish registration, generated worn graphics, retained render-cache paths, and item icons.
+- Inspect PawnRenderNode.EnsureInitialized only when its private initialized flag is false or RecacheRequested is true. Compare the final node Graphics paths with the selected source's expected worn path. Keep successful APPLIED and MATCH states silent; emit warnings only for FALLBACK or MISMATCH state changes, deduplicated per apparel and pawn.
+- At startup report Harmony registration and external patch owners for GraphicsFor, EnsureInitialized, ApparelGraphicRecordGetter.TryGetGraphicApparel, and Thing.Graphic. Keep successful hot render/cache paths silent so portrait and colonist-bar redraws do not flood the log.
 - For ground/inventory item graphics use sourceDef.graphicData.texPath, falling back to source apparel wornGraphicPath.
 - Do not mutate the shared random apparel ThingDef graphics per item.
 

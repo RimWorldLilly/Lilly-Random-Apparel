@@ -1,3 +1,7 @@
+v0.4.70
+- [수정/진단 로그] 정상 WORN_RENDER APPLIED 및 RENDER_CACHE MATCH 로그를 제거해 초상화·렌더 캐시 갱신 시 반복 INFO 로그 방지.
+- [개선/진단 로그] 실제 착용 그래픽 Fallback 및 캐시 경로 불일치만 상태 변경 시 1회 경고하고, 같은 상태의 반복 경고 억제.
+
 v0.4.69
 - [수정/적용 대상] 후보 목록에서 자체 랜덤 의상 Def `LillyClothes_RandomTextureApparel`을 제외하던 조건 제거.
 - [추가/필수 선택] 기존 RandomTextureComp 또는 RandomTextureWeaponComp가 포함된 Def를 필수 체크 대상으로 공급해 해제 불가 상태 유지.

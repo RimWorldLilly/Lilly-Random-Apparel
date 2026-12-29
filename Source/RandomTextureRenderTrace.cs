@@ -11,6 +11,8 @@ namespace Lilly.RandomApparel;
 internal static class RandomTextureRenderTrace
 {
     private static readonly Dictionary<int, string> LastItemGraphicStates = new();
+    private static readonly Dictionary<string, string> LastWornRenderStates = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string> LastCacheStates = new(StringComparer.Ordinal);
 
     internal static void LogPatchStatus()
     {
@@ -103,6 +105,22 @@ internal static class RandomTextureRenderTrace
         }
     }
 
+    private static string GetItemPawnKey(Apparel apparel, Pawn pawn) =>
+        apparel.thingIDNumber + "|" + (pawn?.thingIDNumber.ToString() ?? "<none>");
+
+    private static bool RecordStateChange(
+        Dictionary<string, string> states,
+        string key,
+        string state)
+    {
+        if (states.TryGetValue(key, out string previous)
+            && string.Equals(previous, state, StringComparison.Ordinal))
+            return false;
+
+        states[key] = state;
+        return true;
+    }
+
     internal static void LogWornRender(
         Apparel apparel,
         Pawn pawn,
@@ -113,9 +131,26 @@ internal static class RandomTextureRenderTrace
         bool applied,
         string reason)
     {
-        Log.Message(
-            "[Lilly Random Apparel][TextureTrace] WORN_RENDER "
-            + (applied ? "APPLIED" : "FALLBACK")
+        if (apparel == null)
+            return;
+
+        string state = (applied ? "APPLIED" : "FALLBACK")
+            + "|" + (sourceDefName ?? "<none>")
+            + "|" + (bodyTypeName ?? "<none>")
+            + "|" + (previousPath ?? "<null>")
+            + "|" + (finalPath ?? "<null>")
+            + "|" + (reason ?? "<none>");
+        if (!RecordStateChange(
+            LastWornRenderStates, GetItemPawnKey(apparel, pawn), state))
+            return;
+
+        // Successful render-node calls can repeat whenever portraits or render caches
+        // are regenerated. Keep them silent; only report a changed fallback state.
+        if (applied)
+            return;
+
+        Log.Warning(
+            "[Lilly Random Apparel][TextureTrace] WORN_RENDER FALLBACK"
             + " itemId=" + apparel.thingIDNumber
             + " apparelDef=" + apparel.def?.defName
             + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>")
@@ -149,18 +184,23 @@ internal static class RandomTextureRenderTrace
         string status = sourceDef == null
             ? "NO_SOURCE"
             : matched ? "MATCH" : "MISMATCH";
-        string message =
-            "[Lilly Random Apparel][TextureTrace] RENDER_CACHE " + status
+        string state = status + "|" + (expectedPath ?? "<none>") + "|" + actualPaths;
+        if (!RecordStateChange(
+            LastCacheStates, GetItemPawnKey(apparel, pawn), state))
+            return;
+
+        // A matching cache is the expected hot path and is intentionally silent.
+        // Warn only when the retained paths differ from the selected source.
+        if (status != "MISMATCH")
+            return;
+
+        Log.Warning(
+            "[Lilly Random Apparel][TextureTrace] RENDER_CACHE MISMATCH"
             + " itemId=" + apparel.thingIDNumber
             + " pawn=" + (pawn?.LabelShort ?? "<none>")
             + " sourceDef=" + (sourceDef?.defName ?? "<none>")
             + " expectedPath=[" + (expectedPath ?? "<none>") + "]"
-            + " cachedPaths=[" + actualPaths + "]";
-
-        if (sourceDef != null && !matched)
-            Log.Warning(message);
-        else
-            Log.Message(message);
+            + " cachedPaths=[" + actualPaths + "]");
     }
 
     internal static void LogItemGraphic(
