@@ -6,6 +6,100 @@ using Verse;
 
 namespace Lilly.RandomApparel;
 
+internal static class RandomTexturePostLoadValidationQueue
+{
+    private static readonly object Sync = new();
+    private static readonly HashSet<RandomTextureComp> PendingApparel = new();
+    private static readonly HashSet<RandomTextureWeaponComp> PendingWeapons = new();
+    private static bool callbackScheduled;
+
+    public static void Enqueue(RandomTextureComp comp)
+    {
+        if (comp == null) return;
+
+        bool scheduleCallback;
+        lock (Sync)
+        {
+            PendingApparel.Add(comp);
+            scheduleCallback = !callbackScheduled;
+            callbackScheduled = true;
+        }
+
+        if (scheduleCallback)
+            LongEventHandler.ExecuteWhenFinished(ValidatePending);
+    }
+
+    public static void Enqueue(RandomTextureWeaponComp comp)
+    {
+        if (comp == null) return;
+
+        bool scheduleCallback;
+        lock (Sync)
+        {
+            PendingWeapons.Add(comp);
+            scheduleCallback = !callbackScheduled;
+            callbackScheduled = true;
+        }
+
+        if (scheduleCallback)
+            LongEventHandler.ExecuteWhenFinished(ValidatePending);
+    }
+
+    private static void ValidatePending()
+    {
+        while (true)
+        {
+            RandomTextureComp[] apparel;
+            RandomTextureWeaponComp[] weapons;
+
+            lock (Sync)
+            {
+                if (PendingApparel.Count == 0 && PendingWeapons.Count == 0)
+                {
+                    callbackScheduled = false;
+                    return;
+                }
+
+                apparel = PendingApparel.ToArray();
+                weapons = PendingWeapons.ToArray();
+                PendingApparel.Clear();
+                PendingWeapons.Clear();
+            }
+
+            foreach (RandomTextureComp comp in apparel)
+            {
+                if (comp != null)
+                    ValidateSafely(comp.parent, comp.ValidatePostLoadSelection, "apparel");
+            }
+
+            foreach (RandomTextureWeaponComp comp in weapons)
+            {
+                if (comp != null)
+                    ValidateSafely(comp.parent, comp.ValidatePostLoadSelection, "weapon");
+            }
+        }
+    }
+
+    private static void ValidateSafely(Thing parent, Action validate, string componentType)
+    {
+        if (parent == null || parent.Destroyed || validate == null)
+            return;
+
+        try
+        {
+            validate();
+        }
+        catch (Exception exception)
+        {
+            Log.Warning(
+                "[Lilly Random Apparel] Could not validate a loaded " + componentType
+                + " texture selection. thingId=" + parent.thingIDNumber
+                + " thingDef=" + parent.def?.defName
+                + " error=" + exception.GetType().Name + ": " + exception.Message);
+        }
+    }
+}
+
 public class RandomTextureCompProperties : CompProperties
 {
     public bool presetManaged;
@@ -178,6 +272,20 @@ public class RandomTextureComp : ThingComp
     public static bool IsUsableSource(ThingDef def) =>
         IsCompatibleSource(def) && RandomTextureGraphicUtility.HasUsableApparelTextures(def);
 
+    internal void ValidatePostLoadSelection()
+    {
+        try
+        {
+            EnsureSelection();
+        }
+        catch
+        {
+            selectionValidated = false;
+            validatedBodyTypeName = null;
+            throw;
+        }
+    }
+
     public override void PostPostMake()
     {
         base.PostPostMake();
@@ -189,7 +297,12 @@ public class RandomTextureComp : ThingComp
         base.PostExposeData();
         Scribe_Values.Look(ref selectedSourceDefName, "lillyRandomTextureSourceDefName");
         Scribe_Values.Look(ref legacySelectedPath, "lillyRandomTexturePath");
-        if (Scribe.mode == LoadSaveMode.PostLoadInit) EnsureSelection();
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            selectionValidated = false;
+            validatedBodyTypeName = null;
+            RandomTexturePostLoadValidationQueue.Enqueue(this);
+        }
     }
 }
 
@@ -314,6 +427,19 @@ public class RandomTextureWeaponComp : ThingComp
     public static bool IsUsableSource(ThingDef def) =>
         IsCompatibleSource(def) && RandomTextureGraphicUtility.HasUsableWeaponTexture(def);
 
+    internal void ValidatePostLoadSelection()
+    {
+        try
+        {
+            EnsureSelection();
+        }
+        catch
+        {
+            selectionValidated = false;
+            throw;
+        }
+    }
+
     public override void PostPostMake()
     {
         base.PostPostMake();
@@ -324,6 +450,10 @@ public class RandomTextureWeaponComp : ThingComp
     {
         base.PostExposeData();
         Scribe_Values.Look(ref selectedSourceDefName, "lillyRandomWeaponTextureSourceDefName");
-        if (Scribe.mode == LoadSaveMode.PostLoadInit) EnsureSelection();
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            selectionValidated = false;
+            RandomTexturePostLoadValidationQueue.Enqueue(this);
+        }
     }
 }

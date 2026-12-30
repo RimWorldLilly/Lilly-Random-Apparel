@@ -83,6 +83,7 @@
 ## Random texture rendering
 
 - RandomTextureComp stores one source apparel DefName per created item.
+- `PostExposeData()` restores Scribe fields only. Never run `EnsureSelection`, `ContentFinder`, `GraphicDatabase`, or texture-availability checks from `PostLoadInit`, because save loading can execute on a background thread. Queue Apparel and Weapon validation through `LongEventHandler.ExecuteWhenFinished` and validate after the loading long event finishes on the main thread. Keep the queue thread-safe and isolate failures per item.
 - Keep a valid source Def selection fixed for that item after creation and save/load. Exception: on load, if the saved source Def no longer exists or its required worn/item texture assets are missing, automatically select and save a usable replacement from that item's configured preset pool. If none exists, clear the stale source and leave the target's original graphic in place. Do not reroll valid selections merely because the pool changes.
 - The Mod Options re-roll command uses the active preset's compatible texture pool and scans all currently loaded maps recursively with ThingOwnerUtility, including pawn apparel/inventory and nested storage containers. It does not change the pool or items on unloaded world locations.
 - Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
