@@ -170,8 +170,8 @@ internal static class RandomTextureRenderTrace
 
         Pawn pawn = node.tree?.pawn;
         RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
-        ThingDef sourceDef = comp?.SelectedSourceDef;
         BodyTypeDef bodyType = pawn?.story?.bodyType ?? BodyTypeDefOf.Thin;
+        ThingDef sourceDef = comp?.GetSelectedSourceDef(bodyType);
         string expectedPath = RandomTextureComp.IsCompatibleSource(sourceDef)
             ? RandomTextureGraphicUtility.GetWornTexturePath(sourceDef, bodyType)
             : null;

@@ -20,7 +20,7 @@ internal static class RandomTextureApparelWornGraphicPatch
         RandomTextureComp comp = apparel.TryGetComp<RandomTextureComp>();
         if (comp == null || !comp.IsActive)
             return true;
-        ThingDef sourceDef = comp?.SelectedSourceDef;
+        ThingDef sourceDef = comp?.GetSelectedSourceDef(bodyType);
         string sourceName = comp?.SelectedSourceDefName;
         string path = RandomTextureGraphicUtility.GetWornTexturePath(sourceDef, bodyType);
 
@@ -77,7 +77,8 @@ internal static class RandomTextureApparelRenderNodeGraphicPatch
             return;
 
         string previousPath = RandomTextureRenderTrace.DescribePaths(__result);
-        ThingDef sourceDef = comp?.SelectedSourceDef;
+        BodyTypeDef bodyType = __0?.story?.bodyType ?? BodyTypeDefOf.Thin;
+        ThingDef sourceDef = comp?.GetSelectedSourceDef(bodyType);
         if (!RandomTextureComp.IsCompatibleSource(sourceDef))
         {
             RandomTextureRenderTrace.LogWornRender(
@@ -87,7 +88,6 @@ internal static class RandomTextureApparelRenderNodeGraphicPatch
             return;
         }
 
-        BodyTypeDef bodyType = __0?.story?.bodyType ?? BodyTypeDefOf.Thin;
         string requestedPath = RandomTextureGraphicUtility.GetWornTexturePath(sourceDef, bodyType);
         Graphic graphic = RandomTextureGraphicUtility.GetWornGraphic(
             apparel, sourceDef, bodyType);

@@ -21,47 +21,56 @@ public class RandomTextureComp : ThingComp
     private string selectedSourceDefName;
     private string legacySelectedPath;
     private bool selectionValidated;
+    private string validatedBodyTypeName;
 
     public bool IsActive =>
         !(props is RandomTextureCompProperties properties && properties.presetManaged)
         || LillyRandomApparelMod.IsTargetAssignedToPreset(parent?.def);
 
-    public ThingDef SelectedSourceDef
+    public ThingDef SelectedSourceDef => GetSelectedSourceDef(null);
+
+    public string SelectedSourceDefName => selectedSourceDefName;
+
+    internal ThingDef GetSelectedSourceDef(BodyTypeDef bodyType)
     {
-        get
-        {
-            if (!IsActive) return null;
-            EnsureSelection();
-            return string.IsNullOrWhiteSpace(selectedSourceDefName)
-                ? null
-                : DefDatabase<ThingDef>.GetNamedSilentFail(selectedSourceDefName);
-        }
+        if (!IsActive)
+            return null;
+
+        EnsureSelection(bodyType);
+        return string.IsNullOrWhiteSpace(selectedSourceDefName)
+            ? null
+            : DefDatabase<ThingDef>.GetNamedSilentFail(selectedSourceDefName);
     }
 
-    public string SelectedSourceDefName
+    private void EnsureSelection(BodyTypeDef bodyType = null)
     {
-        get { EnsureSelection(); return selectedSourceDefName; }
-    }
+        if (!IsActive)
+            return;
 
-    private void EnsureSelection()
-    {
-        if (!IsActive || selectionValidated) return;
+        string requestedBodyTypeName = bodyType?.defName;
+        if (selectionValidated
+            && string.Equals(validatedBodyTypeName, requestedBodyTypeName, StringComparison.Ordinal))
+            return;
+
         selectionValidated = true;
+        validatedBodyTypeName = requestedBodyTypeName;
 
         string previousName = selectedSourceDefName;
         ThingDef current = string.IsNullOrWhiteSpace(selectedSourceDefName)
             ? null
             : DefDatabase<ThingDef>.GetNamedSilentFail(selectedSourceDefName);
-        if (IsUsableSourceForThisItem(current)) return;
+        if (IsUsableSourceForThisItem(current, bodyType))
+            return;
 
-        // Preserve legacy-path migration, but only to a Def with real texture assets.
+        // Preserve legacy-path migration, but only to a Def with real texture assets
+        // for the requested body type (or at least one usable body type when unspecified).
         if (!string.IsNullOrWhiteSpace(legacySelectedPath))
         {
             ThingDef migrated = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(def =>
                 def != parent?.def && def?.apparel != null
                 && (def.apparel.wornGraphicPath == legacySelectedPath
                     || def.graphicData?.texPath == legacySelectedPath)
-                && IsUsableSourceForThisItem(def));
+                && IsUsableSourceForThisItem(def, bodyType));
             if (migrated != null)
             {
                 selectedSourceDefName = migrated.defName;
@@ -74,7 +83,7 @@ public class RandomTextureComp : ThingComp
         List<ThingDef> available = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsUsableSourceForThisItem)
+            .Where(def => IsUsableSourceForThisItem(def, bodyType))
             .ToList();
 
         if (available.Count > 0)
@@ -92,8 +101,9 @@ public class RandomTextureComp : ThingComp
         if (!string.IsNullOrWhiteSpace(previousName) && parent is Apparel apparel)
         {
             RandomTextureRenderDiagnostics.LogOnce(
-                "SOURCE_UNAVAILABLE", apparel, previousName, null, null,
-                "The saved source Def or its texture assets are unavailable and no usable replacement exists in the configured texture pool.");
+                "SOURCE_UNAVAILABLE", apparel, previousName, null,
+                requestedBodyTypeName,
+                "The saved source Def or its texture assets are unavailable for this body type and no usable replacement exists in the configured texture pool.");
         }
     }
 
@@ -146,12 +156,17 @@ public class RandomTextureComp : ThingComp
 
         selectedSourceDefName = alternatives.RandomElement().defName;
         legacySelectedPath = null;
-        selectionValidated = true;
+        selectionValidated = false;
+        validatedBodyTypeName = null;
         return true;
     }
 
-    private bool IsUsableSourceForThisItem(ThingDef def) =>
-        def != null && def != parent?.def && IsUsableSource(def);
+    private bool IsUsableSourceForThisItem(ThingDef def, BodyTypeDef bodyType = null) =>
+        def != null && def != parent?.def
+        && (bodyType == null
+            ? IsUsableSource(def)
+            : IsCompatibleSource(def)
+                && RandomTextureGraphicUtility.HasUsableApparelTextures(def, bodyType));
 
     public static bool IsCompatibleSource(ThingDef def) =>
         def?.apparel != null

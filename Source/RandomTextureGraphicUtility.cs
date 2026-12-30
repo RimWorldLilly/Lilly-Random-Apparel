@@ -37,7 +37,25 @@ internal static class RandomTextureGraphicUtility
             return path;
 
         string wornPath = GetWornTexturePath(sourceDef, BodyTypeDefOf.Thin);
-        return HasTextureAtPath(wornPath) ? wornPath : null;
+        if (HasTextureAtPath(wornPath))
+            return wornPath;
+
+        string rootPath = sourceDef?.apparel?.wornGraphicPath;
+        if (string.IsNullOrWhiteSpace(rootPath))
+            rootPath = sourceDef?.graphicData?.texPath;
+        if (HasDirectionalTextures(rootPath))
+            return rootPath;
+
+        foreach (BodyTypeDef candidate in DefDatabase<BodyTypeDef>.AllDefsListForReading)
+        {
+            if (candidate == null)
+                continue;
+            string candidatePath = rootPath + "_" + candidate.defName;
+            if (HasDirectionalTextures(candidatePath))
+                return candidatePath;
+        }
+
+        return null;
     }
 
     public static bool HasDirectionalTextures(string path)
@@ -67,13 +85,47 @@ internal static class RandomTextureGraphicUtility
         if (ApparelTextureAvailability.TryGetValue(sourceDef.defName, out bool cached))
             return cached;
 
-        string wornPath = GetWornTexturePath(sourceDef, BodyTypeDefOf.Thin);
-        string itemPath = GetItemTexturePath(sourceDef);
-        bool available = !string.IsNullOrWhiteSpace(wornPath)
-            && HasDirectionalTextures(wornPath)
-            && HasTextureAtPath(itemPath);
+        bool available = HasAnyWornTexture(sourceDef)
+            && HasTextureAtPath(GetItemTexturePath(sourceDef));
         ApparelTextureAvailability[sourceDef.defName] = available;
         return available;
+    }
+
+    public static bool HasUsableApparelTextures(ThingDef sourceDef, BodyTypeDef bodyType)
+    {
+        if (sourceDef == null || string.IsNullOrWhiteSpace(sourceDef.defName))
+            return false;
+
+        string key = sourceDef.defName + "|" + (bodyType?.defName ?? "<none>");
+        if (ApparelTextureAvailability.TryGetValue(key, out bool cached))
+            return cached;
+
+        string wornPath = GetWornTexturePath(sourceDef, bodyType);
+        bool available = !string.IsNullOrWhiteSpace(wornPath)
+            && HasDirectionalTextures(wornPath)
+            && HasTextureAtPath(GetItemTexturePath(sourceDef));
+        ApparelTextureAvailability[key] = available;
+        return available;
+    }
+
+    private static bool HasAnyWornTexture(ThingDef sourceDef)
+    {
+        string rootPath = sourceDef?.apparel?.wornGraphicPath;
+        if (string.IsNullOrWhiteSpace(rootPath))
+            rootPath = sourceDef?.graphicData?.texPath;
+        if (string.IsNullOrWhiteSpace(rootPath))
+            return false;
+
+        if (HasDirectionalTextures(rootPath))
+            return true;
+
+        foreach (BodyTypeDef bodyType in DefDatabase<BodyTypeDef>.AllDefsListForReading)
+        {
+            if (bodyType != null && HasDirectionalTextures(rootPath + "_" + bodyType.defName))
+                return true;
+        }
+
+        return false;
     }
 
     public static bool HasUsableWeaponTexture(ThingDef sourceDef)
