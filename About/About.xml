@@ -11,6 +11,8 @@
       <packageId>Lilly.Framework</packageId>
       <displayName>Lilly Framework</displayName>
       <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
+    
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3863028579</steamWorkshopUrl>
     </li>
     <li>
       <packageId>brrainz.harmony</packageId>
