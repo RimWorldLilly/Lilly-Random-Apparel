@@ -136,7 +136,7 @@ public class RandomTextureComp : ThingComp
         List<ThingDef> candidates = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsUsableSourceForThisItem)
+            .Where(def => IsUsableSourceForThisItem(def))
             .ToList();
         return TrySelectNewSource(candidates, repaired);
     }
@@ -149,7 +149,7 @@ public class RandomTextureComp : ThingComp
         if (!IsActive || candidates == null || candidates.Count == 0) return repaired;
 
         List<ThingDef> alternatives = candidates
-            .Where(IsUsableSourceForThisItem)
+            .Where(def => IsUsableSourceForThisItem(def))
             .Where(def => !string.Equals(def.defName, selectedSourceDefName, StringComparison.Ordinal))
             .ToList();
         if (alternatives.Count == 0) return repaired;
@@ -243,7 +243,7 @@ public class RandomTextureWeaponComp : ThingComp
         List<ThingDef> available = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsUsableSourceForThisItem)
+            .Where(def => IsUsableSourceForThisItem(def))
             .ToList();
 
         selectedSourceDefName = available.Count > 0
@@ -281,7 +281,7 @@ public class RandomTextureWeaponComp : ThingComp
         List<ThingDef> candidates = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsUsableSourceForThisItem)
+            .Where(def => IsUsableSourceForThisItem(def))
             .ToList();
         return TrySelectNewSource(candidates, repaired);
     }
@@ -293,7 +293,7 @@ public class RandomTextureWeaponComp : ThingComp
     {
         if (!IsActive || candidates == null || candidates.Count == 0) return repaired;
         List<ThingDef> alternatives = candidates
-            .Where(IsUsableSourceForThisItem)
+            .Where(def => IsUsableSourceForThisItem(def))
             .Where(def => !string.Equals(def.defName, selectedSourceDefName, StringComparison.Ordinal))
             .ToList();
         if (alternatives.Count == 0) return repaired;
