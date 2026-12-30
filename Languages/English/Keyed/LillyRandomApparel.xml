@@ -7,8 +7,8 @@
   <LillyRandomApparel_FrameworkSettingsTitle>Random Apparel Settings</LillyRandomApparel_FrameworkSettingsTitle>
   <LillyRandomApparel_TexturePoolTab>Texture Pool</LillyRandomApparel_TexturePoolTab>
   <LillyRandomApparel_TexturePoolPresetHint>Active preset: {0} · The texture pool is saved separately per preset.</LillyRandomApparel_TexturePoolPresetHint>
-  <LillyRandomApparel_ApplyChanges>Apply</LillyRandomApparel_ApplyChanges>
-  <LillyRandomApparel_CancelChanges>Cancel</LillyRandomApparel_CancelChanges>
+  <LillyRandomApparel_ApplyChanges>Save Texture Pool</LillyRandomApparel_ApplyChanges>
+  <LillyRandomApparel_CancelChanges>Discard Edits</LillyRandomApparel_CancelChanges>
   <LillyRandomApparel_LayerFilter>Worn layer filter</LillyRandomApparel_LayerFilter>
   <LillyRandomApparel_ShowAllLayers>Show all layers</LillyRandomApparel_ShowAllLayers>
   <LillyRandomApparel_NoLayers>No available worn layers.</LillyRandomApparel_NoLayers>
@@ -27,9 +27,9 @@
   <LillyRandomApparel_PoolFilterAll>All</LillyRandomApparel_PoolFilterAll>
   <LillyRandomApparel_PoolFilterSelected>Selected</LillyRandomApparel_PoolFilterSelected>
   <LillyRandomApparel_PoolFilterNotSelected>Not selected</LillyRandomApparel_PoolFilterNotSelected>
+  <LillyRandomApparel_TooltipLayers>Worn layers: {0}</LillyRandomApparel_TooltipLayers>
+  <LillyRandomApparel_TooltipNoLayers>Worn layers: None</LillyRandomApparel_TooltipNoLayers>
   <LillyRandomApparel_PoolCount>{0} in random pool / {1} currently visible</LillyRandomApparel_PoolCount>
-  <LillyRandomApparel_PoolEnabled>In random pool · click to remove</LillyRandomApparel_PoolEnabled>
-  <LillyRandomApparel_PoolDisabled>Not in random pool · click to add</LillyRandomApparel_PoolDisabled>
   <LillyRandomApparel_AddVisible>Add all visible</LillyRandomApparel_AddVisible>
   <LillyRandomApparel_RemoveVisible>Remove all visible</LillyRandomApparel_RemoveVisible>
   <LillyRandomApparel_NoApparel>No compatible apparel or weapon texture sources are available in the selected mod.</LillyRandomApparel_NoApparel>

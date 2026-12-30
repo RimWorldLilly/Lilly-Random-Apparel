@@ -20,6 +20,7 @@ public class RandomTextureComp : ThingComp
 {
     private string selectedSourceDefName;
     private string legacySelectedPath;
+    private bool selectionValidated;
 
     public bool IsActive =>
         !(props is RandomTextureCompProperties properties && properties.presetManaged)
@@ -29,9 +30,7 @@ public class RandomTextureComp : ThingComp
     {
         get
         {
-            if (!IsActive)
-                return null;
-
+            if (!IsActive) return null;
             EnsureSelection();
             return string.IsNullOrWhiteSpace(selectedSourceDefName)
                 ? null
@@ -41,44 +40,72 @@ public class RandomTextureComp : ThingComp
 
     public string SelectedSourceDefName
     {
-        get
-        {
-            EnsureSelection();
-            return selectedSourceDefName;
-        }
+        get { EnsureSelection(); return selectedSourceDefName; }
     }
 
     private void EnsureSelection()
     {
-        if (!IsActive || !string.IsNullOrWhiteSpace(selectedSourceDefName))
-            return;
+        if (!IsActive || selectionValidated) return;
+        selectionValidated = true;
 
+        string previousName = selectedSourceDefName;
+        ThingDef current = string.IsNullOrWhiteSpace(selectedSourceDefName)
+            ? null
+            : DefDatabase<ThingDef>.GetNamedSilentFail(selectedSourceDefName);
+        if (IsUsableSourceForThisItem(current)) return;
+
+        // Preserve legacy-path migration, but only to a Def with real texture assets.
         if (!string.IsNullOrWhiteSpace(legacySelectedPath))
         {
             ThingDef migrated = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(def =>
-                def != parent?.def
-                && def?.apparel != null
+                def != parent?.def && def?.apparel != null
                 && (def.apparel.wornGraphicPath == legacySelectedPath
-                    || def.graphicData?.texPath == legacySelectedPath));
+                    || def.graphicData?.texPath == legacySelectedPath)
+                && IsUsableSourceForThisItem(def));
             if (migrated != null)
             {
                 selectedSourceDefName = migrated.defName;
                 legacySelectedPath = null;
+                LogSourceReplacement(previousName, selectedSourceDefName);
                 return;
             }
         }
 
-        List<string> configuredNames = GetConfiguredSourceDefNames();
-        if (configuredNames == null || configuredNames.Count == 0)
-            return;
-
-        List<ThingDef> available = configuredNames
+        List<ThingDef> available = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsCompatibleSourceForThisItem)
+            .Where(IsUsableSourceForThisItem)
             .ToList();
+
         if (available.Count > 0)
+        {
             selectedSourceDefName = available.RandomElement().defName;
+            legacySelectedPath = null;
+            LogSourceReplacement(previousName, selectedSourceDefName);
+            return;
+        }
+
+        // Do not keep a missing Def/path assigned. Render patches will leave the
+        // target apparel's own graphic in place when no replacement is available.
+        selectedSourceDefName = null;
+        legacySelectedPath = null;
+        if (!string.IsNullOrWhiteSpace(previousName) && parent is Apparel apparel)
+        {
+            RandomTextureRenderDiagnostics.LogOnce(
+                "SOURCE_UNAVAILABLE", apparel, previousName, null, null,
+                "The saved source Def or its texture assets are unavailable and no usable replacement exists in the configured texture pool.");
+        }
+    }
+
+    private void LogSourceReplacement(string previousName, string replacementName)
+    {
+        if (string.IsNullOrWhiteSpace(previousName)
+            || string.Equals(previousName, replacementName, StringComparison.Ordinal)
+            || parent is not Apparel apparel) return;
+
+        RandomTextureRenderDiagnostics.LogOnce(
+            "SOURCE_REPLACED", apparel, previousName, replacementName, null,
+            "The saved source Def or its texture assets were unavailable; a usable source from the configured texture pool was selected and saved.");
     }
 
     private List<string> GetConfiguredSourceDefNames()
@@ -91,48 +118,50 @@ public class RandomTextureComp : ThingComp
 
     public bool TrySelectNewSource()
     {
-        if (!IsActive)
-            return false;
+        if (!IsActive) return false;
+        string previousName = selectedSourceDefName;
+        EnsureSelection();
+        bool repaired = !string.Equals(previousName, selectedSourceDefName, StringComparison.Ordinal);
 
         List<ThingDef> candidates = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsCompatibleSourceForThisItem)
+            .Where(IsUsableSourceForThisItem)
             .ToList();
-        return TrySelectNewSource(candidates);
+        return TrySelectNewSource(candidates, repaired);
     }
 
-    public bool TrySelectNewSource(List<ThingDef> candidates)
+    public bool TrySelectNewSource(List<ThingDef> candidates) =>
+        TrySelectNewSource(candidates, false);
+
+    private bool TrySelectNewSource(List<ThingDef> candidates, bool repaired)
     {
-        if (!IsActive || candidates == null || candidates.Count == 0)
-            return false;
+        if (!IsActive || candidates == null || candidates.Count == 0) return repaired;
 
         List<ThingDef> alternatives = candidates
-            .Where(IsCompatibleSourceForThisItem)
-            .Where(def => !string.Equals(def.defName, selectedSourceDefName,
-                StringComparison.Ordinal))
+            .Where(IsUsableSourceForThisItem)
+            .Where(def => !string.Equals(def.defName, selectedSourceDefName, StringComparison.Ordinal))
             .ToList();
-        if (alternatives.Count == 0)
-            return false;
+        if (alternatives.Count == 0) return repaired;
 
         selectedSourceDefName = alternatives.RandomElement().defName;
         legacySelectedPath = null;
+        selectionValidated = true;
         return true;
     }
 
-    private bool IsCompatibleSourceForThisItem(ThingDef def)
-    {
-        return def != null && def != parent?.def && IsCompatibleSource(def);
-    }
+    private bool IsUsableSourceForThisItem(ThingDef def) =>
+        def != null && def != parent?.def && IsUsableSource(def);
 
-    public static bool IsCompatibleSource(ThingDef def)
-    {
-        return def?.apparel != null
-            && def.defName != "LillyClothes_RandomTextureApparel"
-            && def.apparel.LastLayer?.defName != "Overhead"
-            && !string.IsNullOrWhiteSpace(def.apparel.wornGraphicPath)
-            && def.graphicData != null;
-    }
+    public static bool IsCompatibleSource(ThingDef def) =>
+        def?.apparel != null
+        && def.defName != "LillyClothes_RandomTextureApparel"
+        && def.apparel.LastLayer?.defName != "Overhead"
+        && !string.IsNullOrWhiteSpace(def.apparel.wornGraphicPath)
+        && def.graphicData != null;
+
+    public static bool IsUsableSource(ThingDef def) =>
+        IsCompatibleSource(def) && RandomTextureGraphicUtility.HasUsableApparelTextures(def);
 
     public override void PostPostMake()
     {
@@ -145,8 +174,7 @@ public class RandomTextureComp : ThingComp
         base.PostExposeData();
         Scribe_Values.Look(ref selectedSourceDefName, "lillyRandomTextureSourceDefName");
         Scribe_Values.Look(ref legacySelectedPath, "lillyRandomTexturePath");
-        if (Scribe.mode == LoadSaveMode.PostLoadInit)
-            EnsureSelection();
+        if (Scribe.mode == LoadSaveMode.PostLoadInit) EnsureSelection();
     }
 }
 
@@ -163,6 +191,7 @@ public class RandomTextureWeaponCompProperties : CompProperties
 public class RandomTextureWeaponComp : ThingComp
 {
     private string selectedSourceDefName;
+    private bool selectionValidated;
 
     public bool IsActive =>
         !(props is RandomTextureWeaponCompProperties properties && properties.presetManaged)
@@ -172,9 +201,7 @@ public class RandomTextureWeaponComp : ThingComp
     {
         get
         {
-            if (!IsActive)
-                return null;
-
+            if (!IsActive) return null;
             EnsureSelection();
             return string.IsNullOrWhiteSpace(selectedSourceDefName)
                 ? null
@@ -184,29 +211,41 @@ public class RandomTextureWeaponComp : ThingComp
 
     public string SelectedSourceDefName
     {
-        get
-        {
-            EnsureSelection();
-            return selectedSourceDefName;
-        }
+        get { EnsureSelection(); return selectedSourceDefName; }
     }
 
     private void EnsureSelection()
     {
-        if (!IsActive || !string.IsNullOrWhiteSpace(selectedSourceDefName))
-            return;
+        if (!IsActive || selectionValidated) return;
+        selectionValidated = true;
 
-        List<string> configuredNames = GetConfiguredSourceDefNames();
-        if (configuredNames == null || configuredNames.Count == 0)
-            return;
+        ThingDef current = string.IsNullOrWhiteSpace(selectedSourceDefName)
+            ? null
+            : DefDatabase<ThingDef>.GetNamedSilentFail(selectedSourceDefName);
+        if (IsUsableSourceForThisItem(current)) return;
 
-        List<ThingDef> available = configuredNames
+        string previousName = selectedSourceDefName;
+        List<ThingDef> available = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsCompatibleSourceForThisItem)
+            .Where(IsUsableSourceForThisItem)
             .ToList();
-        if (available.Count > 0)
-            selectedSourceDefName = available.RandomElement().defName;
+
+        selectedSourceDefName = available.Count > 0
+            ? available.RandomElement().defName
+            : null;
+
+        if (!string.IsNullOrWhiteSpace(previousName)
+            && !string.IsNullOrWhiteSpace(selectedSourceDefName)
+            && !string.Equals(previousName, selectedSourceDefName, StringComparison.Ordinal))
+        {
+            Log.Message(
+                "[Lilly Random Apparel][TextureTrace] WEAPON_SOURCE_REPLACED"
+                + " itemId=" + parent?.thingIDNumber
+                + " itemDef=" + parent?.def?.defName
+                + " previousSource=" + previousName
+                + " replacementSource=" + selectedSourceDefName);
+        }
     }
 
     private List<string> GetConfiguredSourceDefNames()
@@ -219,45 +258,46 @@ public class RandomTextureWeaponComp : ThingComp
 
     public bool TrySelectNewSource()
     {
-        if (!IsActive)
-            return false;
+        if (!IsActive) return false;
+        string previousName = selectedSourceDefName;
+        EnsureSelection();
+        bool repaired = !string.Equals(previousName, selectedSourceDefName, StringComparison.Ordinal);
 
         List<ThingDef> candidates = (GetConfiguredSourceDefNames() ?? new List<string>())
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(IsCompatibleSourceForThisItem)
+            .Where(IsUsableSourceForThisItem)
             .ToList();
-        return TrySelectNewSource(candidates);
+        return TrySelectNewSource(candidates, repaired);
     }
 
-    public bool TrySelectNewSource(List<ThingDef> candidates)
-    {
-        if (!IsActive || candidates == null || candidates.Count == 0)
-            return false;
+    public bool TrySelectNewSource(List<ThingDef> candidates) =>
+        TrySelectNewSource(candidates, false);
 
+    private bool TrySelectNewSource(List<ThingDef> candidates, bool repaired)
+    {
+        if (!IsActive || candidates == null || candidates.Count == 0) return repaired;
         List<ThingDef> alternatives = candidates
-            .Where(IsCompatibleSourceForThisItem)
-            .Where(def => !string.Equals(def.defName, selectedSourceDefName,
-                StringComparison.Ordinal))
+            .Where(IsUsableSourceForThisItem)
+            .Where(def => !string.Equals(def.defName, selectedSourceDefName, StringComparison.Ordinal))
             .ToList();
-        if (alternatives.Count == 0)
-            return false;
+        if (alternatives.Count == 0) return repaired;
 
         selectedSourceDefName = alternatives.RandomElement().defName;
+        selectionValidated = true;
         return true;
     }
 
-    private bool IsCompatibleSourceForThisItem(ThingDef def)
-    {
-        return def != null && def != parent?.def && IsCompatibleSource(def);
-    }
+    private bool IsUsableSourceForThisItem(ThingDef def) =>
+        def != null && def != parent?.def && IsUsableSource(def);
 
-    public static bool IsCompatibleSource(ThingDef def)
-    {
-        return def?.IsWeapon == true
-            && def.graphicData != null
-            && !string.IsNullOrWhiteSpace(def.graphicData.texPath);
-    }
+    public static bool IsCompatibleSource(ThingDef def) =>
+        def?.IsWeapon == true
+        && def.graphicData != null
+        && !string.IsNullOrWhiteSpace(def.graphicData.texPath);
+
+    public static bool IsUsableSource(ThingDef def) =>
+        IsCompatibleSource(def) && RandomTextureGraphicUtility.HasUsableWeaponTexture(def);
 
     public override void PostPostMake()
     {
@@ -269,7 +309,6 @@ public class RandomTextureWeaponComp : ThingComp
     {
         base.PostExposeData();
         Scribe_Values.Look(ref selectedSourceDefName, "lillyRandomWeaponTextureSourceDefName");
-        if (Scribe.mode == LoadSaveMode.PostLoadInit)
-            EnsureSelection();
+        if (Scribe.mode == LoadSaveMode.PostLoadInit) EnsureSelection();
     }
 }

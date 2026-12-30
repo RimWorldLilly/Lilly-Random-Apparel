@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -7,6 +8,9 @@ namespace Lilly.RandomApparel;
 
 internal static class RandomTextureGraphicUtility
 {
+    private static readonly Dictionary<string, bool> ApparelTextureAvailability = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, bool> WeaponTextureAvailability = new(StringComparer.Ordinal);
+
     public static string GetWornTexturePath(ThingDef sourceDef, BodyTypeDef bodyType)
     {
         string path = sourceDef?.apparel?.wornGraphicPath;
@@ -14,8 +18,6 @@ internal static class RandomTextureGraphicUtility
             path = sourceDef?.graphicData?.texPath;
         if (string.IsNullOrWhiteSpace(path))
             return null;
-        if (sourceDef.apparel?.LastLayer?.defName == "Overhead")
-            return path;
 
         string requestedPath = path + "_" + (bodyType?.defName ?? BodyTypeDefOf.Thin.defName);
         if (HasDirectionalTextures(requestedPath))
@@ -25,15 +27,17 @@ internal static class RandomTextureGraphicUtility
         if (HasDirectionalTextures(thinPath))
             return thinPath;
 
-        return path;
+        return HasDirectionalTextures(path) ? path : null;
     }
 
     public static string GetItemTexturePath(ThingDef sourceDef)
     {
         string path = sourceDef?.graphicData?.texPath;
-        if (string.IsNullOrWhiteSpace(path))
-            path = sourceDef?.apparel?.wornGraphicPath;
-        return string.IsNullOrWhiteSpace(path) ? null : path;
+        if (HasTextureAtPath(path))
+            return path;
+
+        string wornPath = GetWornTexturePath(sourceDef, BodyTypeDefOf.Thin);
+        return HasTextureAtPath(wornPath) ? wornPath : null;
     }
 
     public static bool HasDirectionalTextures(string path)
@@ -41,9 +45,50 @@ internal static class RandomTextureGraphicUtility
         if (string.IsNullOrWhiteSpace(path))
             return false;
 
+        // RimWorld Graphic_Multi requires north, east, and south; west mirrors east.
         return ContentFinder<Texture2D>.Get(path + "_north", false) != null
-            || ContentFinder<Texture2D>.Get(path + "_east", false) != null
-            || ContentFinder<Texture2D>.Get(path + "_south", false) != null;
+            && ContentFinder<Texture2D>.Get(path + "_east", false) != null
+            && ContentFinder<Texture2D>.Get(path + "_south", false) != null;
+    }
+
+    public static bool HasTextureAtPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+
+        return ContentFinder<Texture2D>.Get(path, false) != null
+            || HasDirectionalTextures(path);
+    }
+
+    public static bool HasUsableApparelTextures(ThingDef sourceDef)
+    {
+        if (sourceDef == null || string.IsNullOrWhiteSpace(sourceDef.defName))
+            return false;
+        if (ApparelTextureAvailability.TryGetValue(sourceDef.defName, out bool cached))
+            return cached;
+
+        string wornPath = GetWornTexturePath(sourceDef, BodyTypeDefOf.Thin);
+        string itemPath = GetItemTexturePath(sourceDef);
+        bool available = !string.IsNullOrWhiteSpace(wornPath)
+            && HasDirectionalTextures(wornPath)
+            && HasTextureAtPath(itemPath);
+        ApparelTextureAvailability[sourceDef.defName] = available;
+        return available;
+    }
+
+    public static bool HasUsableWeaponTexture(ThingDef sourceDef)
+    {
+        if (sourceDef == null || string.IsNullOrWhiteSpace(sourceDef.defName))
+            return false;
+        if (WeaponTextureAvailability.TryGetValue(sourceDef.defName, out bool cached))
+            return cached;
+
+        bool available = HasTextureAtPath(sourceDef.graphicData?.texPath);
+        if (available && !string.IsNullOrWhiteSpace(sourceDef.graphicData?.maskPath))
+            available = ContentFinder<Texture2D>.Get(sourceDef.graphicData.maskPath, false) != null;
+
+        WeaponTextureAvailability[sourceDef.defName] = available;
+        return available;
     }
 
     public static Graphic GetWornGraphic(Apparel apparel, ThingDef sourceDef, BodyTypeDef bodyType)
@@ -69,7 +114,7 @@ internal static class RandomTextureGraphicUtility
     public static Graphic GetWeaponGraphic(ThingWithComps weapon, ThingDef sourceDef)
     {
         GraphicData data = sourceDef?.graphicData;
-        if (weapon == null || data == null || string.IsNullOrWhiteSpace(data.texPath))
+        if (weapon == null || data == null || !HasUsableWeaponTexture(sourceDef))
             return null;
 
         Type graphicClass = data.graphicClass ?? typeof(Graphic_Single);

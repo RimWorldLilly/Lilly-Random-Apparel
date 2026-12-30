@@ -31,7 +31,7 @@ Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Fra
 
 의류 설정 및 프리셋 창은 Framework의 공통 Equipment Settings UI를 사용합니다. 적용 대상 탭에는 이 모드의 `LillyClothes_RandomTextureApparel` 랜덤 의상 Def와 다른 모드의 의류·악세사리·무기가 함께 표시됩니다. 이미 RandomTextureComp 또는 RandomTextureWeaponComp가 Def에 포함된 대상은 필수 선택으로 표시되어 해제할 수 없습니다. 다른 후보는 직접 선택해 프리셋에 연결할 수 있습니다. 연결된 Apparel Def에는 RandomTextureComp가, 무기 Def에는 RandomTextureWeaponComp가 자동 삽입됩니다. 기본 스탯, 착용 스탯 배율, 착용 스탯 오프셋과 레시피 작업대 설정은 기존 랜덤 의류 템플릿 Def에 계속 적용됩니다.
 
-각 컴포넌트 적용 아이템은 생성 시 원본 DefName을 저장합니다. Apparel은 착용 렌더 노드의 네 방향 그래픽과 아이템 그래픽을, 무기는 바닥·인벤토리·폰 장착 그래픽을 원본 Def의 GraphicData를 이용해 표시합니다. 기존 장비 재추첨 명령은 착용 중인 폰의 의류 렌더 캐시도 갱신합니다. 텍스처 풀 변경은 기존 아이템에 자동 적용되지 않습니다.
+각 컴포넌트 적용 아이템은 생성 시 원본 DefName을 저장합니다. 저장된 원본 Def 또는 착용·아이템 텍스처 파일이 모드 변경으로 사라지면 해당 아이템의 프리셋 풀에서 사용 가능한 대체 원본을 자동 선택해 저장합니다. 대체 원본이 없으면 대상 장비의 원래 그래픽을 사용합니다. 유효한 원본 선택은 텍스처 풀 변경만으로 바뀌지 않습니다. Apparel은 착용 렌더 노드와 아이템 그래픽을, 무기는 바닥·인벤토리·폰 장착 그래픽을 원본 Def의 GraphicData를 이용해 표시합니다.
 
 Lilly-Clothes와 함께 설치하면 Lilly-Clothes 의류 프리셋 관리 창에도 텍스처 풀 탭이 선택적으로 표시됩니다. 이 통합은 편의 기능이며 랜덤 의류 Def, 스탯, 제작 설정 및 프리셋을 Lilly-Clothes에 위임하지 않습니다.
 
@@ -83,5 +83,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.4.70</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.4.71</modVersion>
 </ModMetaData>

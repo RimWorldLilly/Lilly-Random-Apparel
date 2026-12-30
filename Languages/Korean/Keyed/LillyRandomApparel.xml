@@ -7,8 +7,8 @@
   <LillyRandomApparel_FrameworkSettingsTitle>랜덤 의류 설정</LillyRandomApparel_FrameworkSettingsTitle>
   <LillyRandomApparel_TexturePoolTab>텍스처 풀</LillyRandomApparel_TexturePoolTab>
   <LillyRandomApparel_TexturePoolPresetHint>현재 프리셋: {0} · 텍스처 풀은 프리셋별로 저장됩니다.</LillyRandomApparel_TexturePoolPresetHint>
-  <LillyRandomApparel_ApplyChanges>적용</LillyRandomApparel_ApplyChanges>
-  <LillyRandomApparel_CancelChanges>취소</LillyRandomApparel_CancelChanges>
+  <LillyRandomApparel_ApplyChanges>텍스처 풀 저장</LillyRandomApparel_ApplyChanges>
+  <LillyRandomApparel_CancelChanges>편집 취소</LillyRandomApparel_CancelChanges>
   <LillyRandomApparel_LayerFilter>착용 레이어 필터</LillyRandomApparel_LayerFilter>
   <LillyRandomApparel_ShowAllLayers>전체 레이어 표시</LillyRandomApparel_ShowAllLayers>
   <LillyRandomApparel_NoLayers>사용 가능한 착용 레이어가 없습니다.</LillyRandomApparel_NoLayers>
@@ -27,9 +27,9 @@
   <LillyRandomApparel_PoolFilterAll>전체</LillyRandomApparel_PoolFilterAll>
   <LillyRandomApparel_PoolFilterSelected>선택됨</LillyRandomApparel_PoolFilterSelected>
   <LillyRandomApparel_PoolFilterNotSelected>선택 안 됨</LillyRandomApparel_PoolFilterNotSelected>
+  <LillyRandomApparel_TooltipLayers>착용 레이어: {0}</LillyRandomApparel_TooltipLayers>
+  <LillyRandomApparel_TooltipNoLayers>착용 레이어: 없음</LillyRandomApparel_TooltipNoLayers>
   <LillyRandomApparel_PoolCount>랜덤 풀 {0}개 / 현재 표시 {1}개</LillyRandomApparel_PoolCount>
-  <LillyRandomApparel_PoolEnabled>랜덤 풀에 포함됨 · 클릭하여 제외</LillyRandomApparel_PoolEnabled>
-  <LillyRandomApparel_PoolDisabled>랜덤 풀에 없음 · 클릭하여 추가</LillyRandomApparel_PoolDisabled>
   <LillyRandomApparel_AddVisible>표시 항목 전체 추가</LillyRandomApparel_AddVisible>
   <LillyRandomApparel_RemoveVisible>표시 항목 전체 제외</LillyRandomApparel_RemoveVisible>
   <LillyRandomApparel_NoApparel>선택한 모드에 표시할 수 있는 의상 또는 무기 텍스처 원본이 없습니다.</LillyRandomApparel_NoApparel>

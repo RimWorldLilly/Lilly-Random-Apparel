@@ -107,8 +107,8 @@ internal static class RandomApparelTextureUpdater
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .Distinct()
             .Select(name => DefDatabase<ThingDef>.GetNamedSilentFail(name))
-            .Where(def => RandomTextureComp.IsCompatibleSource(def)
-                || RandomTextureWeaponComp.IsCompatibleSource(def))
+            .Where(def => RandomTextureComp.IsUsableSource(def)
+                || RandomTextureWeaponComp.IsUsableSource(def))
             .ToList();
     }
 }

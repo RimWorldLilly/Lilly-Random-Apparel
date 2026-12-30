@@ -13,7 +13,7 @@ public static class RandomApparelSettingsTabProvider
     private const float LayerPaneWidth = 230f;
     private const float PaneGap = 8f;
     private const float TileGap = 6f;
-    private const float TileHeight = 142f;
+    private const float TileHeight = 122f;
     private const float MinimumTileWidth = 118f;
 
     private static Vector2 modScroll;
@@ -390,17 +390,12 @@ public static class RandomApparelSettingsTabProvider
                 Widgets.Label(itemNameRect,
                     Text.ClampTextWithEllipsis(itemNameRect, def.LabelCap.ToString()));
 
-                string state = inPool
-                    ? "LillyRandomApparel_PoolEnabled".Translate()
-                    : "LillyRandomApparel_PoolDisabled".Translate();
-                Rect statusRect = new(tile.x + 4f, tile.y + 118f,
-                    tile.width - 8f, 20f);
-                Widgets.Label(statusRect, Text.ClampTextWithEllipsis(statusRect, state));
                 Text.Anchor = previousAnchor;
                 Text.WordWrap = previousWordWrap;
 
                 TooltipHandler.TipRegion(tile,
-                    def.LabelCap + "\n" + def.defName + "\n" + GetModName(def) + "\n" + state);
+                    def.LabelCap + "\n" + def.defName + "\n" + GetModName(def)
+                    + "\n" + GetApparelLayerTooltip(def));
             }
         }
 
@@ -411,7 +406,7 @@ public static class RandomApparelSettingsTabProvider
     {
         try
         {
-            Graphic graphic = RandomTextureComp.IsCompatibleSource(def)
+            Graphic graphic = RandomTextureComp.IsUsableSource(def)
                 ? GraphicDatabase.Get<Graphic_Multi>(
                     RandomTextureGraphicUtility.GetWornTexturePath(def, GetSelectedBodyType()),
                     ShaderDatabase.Cutout, def.graphicData.drawSize, Color.white)
@@ -546,12 +541,26 @@ public static class RandomApparelSettingsTabProvider
     private static List<ThingDef> GetAllApparel()
     {
         return cachedAllApparel ??= DefDatabase<ThingDef>.AllDefsListForReading
-            .Where(def => RandomTextureComp.IsCompatibleSource(def)
-                || RandomTextureWeaponComp.IsCompatibleSource(def))
+            .Where(def => RandomTextureComp.IsUsableSource(def)
+                || RandomTextureWeaponComp.IsUsableSource(def))
             .OrderBy(GetModName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(def => def.label ?? def.defName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(def => def.defName, StringComparer.Ordinal)
             .ToList();
+    }
+
+    private static string GetApparelLayerTooltip(ThingDef def)
+    {
+        List<ApparelLayerDef> layers = def?.apparel?.layers?
+            .Where(layer => layer != null)
+            .OrderBy(layer => layer.drawOrder)
+            .ToList();
+
+        if (layers == null || layers.Count == 0)
+            return "LillyRandomApparel_TooltipNoLayers".Translate();
+
+        string labels = string.Join(", ", layers.Select(layer => layer.LabelCap.ToString()));
+        return "LillyRandomApparel_TooltipLayers".Translate(labels);
     }
 
     private static string GetModName(ThingDef def) => def?.modContentPack?.Name ?? "Core";

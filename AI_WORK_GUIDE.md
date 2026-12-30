@@ -83,10 +83,10 @@
 ## Random texture rendering
 
 - RandomTextureComp stores one source apparel DefName per created item.
-- Keep the source Def selection fixed for that item after creation and after save/load unless the user explicitly invokes the existing-apparel texture re-roll command.
+- Keep a valid source Def selection fixed for that item after creation and save/load. Exception: on load, if the saved source Def no longer exists or its required worn/item texture assets are missing, automatically select and save a usable replacement from that item's configured preset pool. If none exists, clear the stale source and leave the target's original graphic in place. Do not reroll valid selections merely because the pool changes.
 - The Mod Options re-roll command uses the active preset's compatible texture pool and scans all currently loaded maps recursively with ThingOwnerUtility, including pawn apparel/inventory and nested storage containers. It does not change the pool or items on unloaded world locations.
 - Apply the same selected source appearance to both ApparelGraphicRecordGetter.TryGetGraphicApparel and Thing.Graphic.
-- For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution.
+- For worn graphics use the source apparel wornGraphicPath and body-type suffix resolution. Verify the directional assets exist before accepting a source; prefer the current body-type path, then Thin, then the generic path. If no complete set exists, replace the source from the assigned preset pool instead of returning a known missing path.
 - Patch RimWorld 1.7 PawnRenderNode_Apparel.GraphicsFor with a last-priority Postfix, not a Prefix. A competing Prefix may skip the original iterator, and another Postfix may replace its result. The saved per-item source must be assigned after those patches.
 - Inspect PawnRenderNode.EnsureInitialized only when its private initialized flag is false or RecacheRequested is true. Compare the final node Graphics paths with the selected source's expected worn path. Keep successful APPLIED and MATCH states silent; emit warnings only for FALLBACK or MISMATCH state changes, deduplicated per apparel and pawn.
 - At startup report Harmony registration and external patch owners for GraphicsFor, EnsureInitialized, ApparelGraphicRecordGetter.TryGetGraphicApparel, and Thing.Graphic. Keep successful hot render/cache paths silent so portrait and colonist-bar redraws do not flood the log.
