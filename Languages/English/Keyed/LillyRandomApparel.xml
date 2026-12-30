@@ -6,9 +6,6 @@
   <LillyRandomApparel_OpenEquipmentSettings>Apparel settings and presets</LillyRandomApparel_OpenEquipmentSettings>
   <LillyRandomApparel_FrameworkSettingsTitle>Random Apparel Settings</LillyRandomApparel_FrameworkSettingsTitle>
   <LillyRandomApparel_TexturePoolTab>Texture Pool</LillyRandomApparel_TexturePoolTab>
-  <LillyRandomApparel_TexturePoolPresetHint>Active preset: {0} · The texture pool is saved separately per preset.</LillyRandomApparel_TexturePoolPresetHint>
-  <LillyRandomApparel_ApplyChanges>Save Texture Pool</LillyRandomApparel_ApplyChanges>
-  <LillyRandomApparel_CancelChanges>Discard Edits</LillyRandomApparel_CancelChanges>
   <LillyRandomApparel_LayerFilter>Worn layer filter</LillyRandomApparel_LayerFilter>
   <LillyRandomApparel_ShowAllLayers>Show all layers</LillyRandomApparel_ShowAllLayers>
   <LillyRandomApparel_NoLayers>No available worn layers.</LillyRandomApparel_NoLayers>
