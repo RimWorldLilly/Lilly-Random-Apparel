@@ -59,19 +59,14 @@ internal static class RandomTextureRenderTrace
             ? info?.Prefixes
             : info?.Postfixes;
         bool ours = patches != null && patches.Any(p => p.owner == LillyRandomApparelMod.PackageId);
-        string prefixes = DescribePatches(info?.Prefixes);
-        string postfixes = DescribePatches(info?.Postfixes);
-        string transpilers = DescribePatches(info?.Transpilers);
-        string finalizers = DescribePatches(info?.Finalizers);
-
-        Log.Message(
-            "[Lilly Random Apparel][TextureTrace] PATCH_TARGET "
-            + label
-            + " found=YES own" + expectedKind + "=" + (ours ? "YES" : "NO")
-            + " | prefixes=[" + prefixes + "]"
-            + " | postfixes=[" + postfixes + "]"
-            + " | transpilers=[" + transpilers + "]"
-            + " | finalizers=[" + finalizers + "]");
+        // Successful registrations are expected and do not need per-method INFO
+        // dumps of every third-party Harmony owner. Warn only if our patch is absent.
+        if (!ours)
+        {
+            Log.Warning(
+                "[Lilly Random Apparel][TextureTrace] PATCH_TARGET "
+                + label + " found=YES own" + expectedKind + "=NO");
+        }
     }
 
     private static string DescribePatches(IEnumerable<Patch> patches)
@@ -222,10 +217,16 @@ internal static class RandomTextureRenderTrace
             return;
 
         LastItemGraphicStates[apparel.thingIDNumber] = state;
-        Log.Message(
-            "[Lilly Random Apparel][TextureTrace] ITEM_GRAPHIC " + state
+        if (applied)
+            return;
+
+        Log.Warning(
+            "[Lilly Random Apparel][TextureTrace] ITEM_GRAPHIC FALLBACK"
             + " itemId=" + apparel.thingIDNumber
             + " apparelDef=" + apparel.def?.defName
-            + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>"));
+            + " apparelMod=" + (apparel.def?.modContentPack?.PackageId ?? "<unknown>")
+            + " sourceDef=" + (sourceDefName ?? "<none>")
+            + " finalPath=" + (finalPath ?? "<none>")
+            + " reason=" + reason);
     }
 }

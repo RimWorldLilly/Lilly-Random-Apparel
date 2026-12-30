@@ -47,7 +47,7 @@ Each random apparel item stores its source apparel DefName. The pawn render node
 
 ## Render diagnostic logs
 
-At startup, `[Lilly Random Apparel][TextureTrace] PATCH_TARGET` entries report whether the RimWorld 1.7 render-node methods are patched and list other Harmony owners on the same methods. When a random apparel render cache is rebuilt, `WORN_RENDER APPLIED` records the returned texture path, while `RENDER_CACHE MATCH` confirms the path retained by the PawnRenderNode. `RENDER_CACHE MISMATCH` warns that the cached path differs from the selected source. Ground and inventory icon updates are tracked separately through `ITEM_GRAPHIC`. These messages are emitted when graphics are generated or the render cache is rebuilt, not on every frame.
+Successful texture application, expected vanilla fallback, matching render caches, and correctly registered Harmony patches are silent. Logs are reserved for actionable problems: `WORN_GETTER_GRAPHIC_NULL`, `WORN_RENDER FALLBACK`, `RENDER_CACHE MISMATCH`, `ITEM_GRAPHIC FALLBACK`, or a required patch missing. Repeated warnings for the same apparel item and failure state are suppressed.
 
 When `Lilly-Apparel-Layer-Manager` applies layer ordering, it refreshes worn-apparel sorting and the pawn render tree. Random Apparel now uses a last-priority render-node Postfix so the per-item saved source remains the final worn graphic after that refresh.
 

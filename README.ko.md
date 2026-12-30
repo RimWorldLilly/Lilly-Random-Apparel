@@ -48,7 +48,7 @@ Mod Options의 **의류 설정 및 프리셋**을 누르면 Lilly Framework의 �
 
 ## 렌더링 진단 로그
 
-게임 시작 시 `[Lilly Random Apparel][TextureTrace] PATCH_TARGET` 로그에 RimWorld 1.7 렌더 노드 대상 메서드의 패치 등록 여부와 같은 메서드에 등록된 다른 Harmony 패치 소유자가 기록됩니다. 랜덤 의류의 렌더 캐시가 재생성될 때 `WORN_RENDER APPLIED`는 실제 반환 경로를, `RENDER_CACHE MATCH`는 PawnRenderNode에 최종 저장된 그래픽 경로를 확인합니다. `RENDER_CACHE MISMATCH`는 선택 원본 경로와 캐시된 그래픽 경로가 다르다는 경고입니다. 바닥/인벤토리 아이콘은 `ITEM_GRAPHIC` 로그로 별도 추적합니다. `WORN_GETTER_APPLIED`는 기존 ApparelGraphicRecord 경로에서 Random-Apparel Prefix가 실제 레코드를 대체했음을 뜻하고, `WORN_GETTER_SKIP`은 선택된 원본 Def가 없거나 호환되지 않아 바닐라 경로를 허용했음을 뜻합니다. 이 로그는 매 프레임이 아니라 의류 그래픽 생성 또는 렌더 캐시 재생성 시점에만 기록됩니다.
+정상 텍스처 적용, 바닐라 경로 허용, 정상 캐시 일치 및 정상 Harmony 패치 등록은 로그로 출력하지 않습니다. 실제 문제를 조사할 때만 `WORN_GETTER_GRAPHIC_NULL`, `WORN_RENDER FALLBACK`, `RENDER_CACHE MISMATCH`, `ITEM_GRAPHIC FALLBACK` 또는 필수 패치 누락 경고가 기록됩니다. 같은 장비와 같은 실패 상태의 반복 경고는 억제합니다.
 
 `Lilly-Apparel-Layer-Manager`가 레이어 순서를 적용하면 폰 의류 정렬과 렌더 트리가 갱신됩니다. 이 모드는 갱신 이후에도 아이템에 저장된 원본 텍스처가 최종 그래픽이 되도록 렌더 노드 Postfix를 마지막 우선순위로 적용합니다.
 
