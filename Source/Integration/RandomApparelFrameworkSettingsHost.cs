@@ -52,10 +52,10 @@ internal sealed class RandomApparelFrameworkSettingsHost : EquipmentSettingsPres
             "Lilly.RandomApparel.TexturePool",
             "LillyRandomApparel_TexturePoolTab".Translate().ToString(),
             DrawTexturePoolTab,
+            ApplyTexturePoolTab,
             EquipmentSettingsTabPlacement.After,
             EquipmentSettingsTabIds.RecipeWorktables,
-            useFrameworkScroll: false,
-            applyContent: ApplyTexturePoolTab);
+            useFrameworkScroll: false);
     }
 
     public void OnEquipmentSettingsWindowOpened()
