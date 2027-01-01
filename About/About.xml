@@ -15,6 +15,11 @@
       <steamWorkshopUrl>steam://url/CommunityFilePage/3863028579</steamWorkshopUrl>
     </li>
     <li>
+      <packageId>Lilly.ApparelLayerManager</packageId>
+      <displayName>Lilly Apparel Layer Manager</displayName>
+      <downloadUrl>https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager</downloadUrl>
+    </li>
+    <li>
       <packageId>brrainz.harmony</packageId>
       <displayName>Harmony</displayName>
       <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
@@ -23,11 +28,12 @@
   </modDependencies>
   <loadAfter>
     <li>Lilly.Framework</li>
+    <li>Lilly.ApparelLayerManager</li>
     <li>brrainz.harmony</li>
   </loadAfter>
   <description><![CDATA[
 [한국어]
-Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Framework가 필수 의존성입니다. 랜덤 텍스처 풀, 의류 Def, 전용 레이어, 저장고 카테고리 및 전용 재봉 작업대는 이 모드가 자체적으로 소유합니다. Lilly Framework 1.1.345 이상에서는 DefName이 _Overhead 또는 _EyeCover로 끝나는 커스텀 레이어를 머리 렌더 노드에 자동 연결합니다. 현재 기본 레이어는 Outer입니다. 스탯 및 제작 작업대 설정은 Framework 공통 UI와 프리셋 시스템을 사용합니다.
+Lilly Random Apparel은 RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Framework와 Lilly Apparel Layer Manager가 필수 의존성입니다. 랜덤 텍스처 풀, 의류 Def, 전용 레이어, 저장고 카테고리 및 전용 재봉 작업대는 이 모드가 자체적으로 소유합니다. Lilly Framework 1.1.345 이상에서는 DefName이 _Overhead 또는 _EyeCover로 끝나는 커스텀 레이어를 머리 렌더 노드에 자동 연결합니다. 현재 기본 레이어는 Outer입니다. 랜덤 의상은 Manager 확장으로 TorsoUpper/TorsoLower를 지정하고 Behind=false를 사용합니다. 스탯 및 제작 작업대 설정은 Framework 공통 UI와 프리셋 시스템을 사용합니다.
 
 랜덤 텍스처 관리창은 Mod Options에서 직접 열 수 있습니다. 텍스처 풀에는 의류와 무기 원본을 함께 등록할 수 있으며, 각 컴포넌트는 자신의 장비 종류와 호환되는 원본만 선택합니다. 체형과 방향 미리보기, 모드별 목록, 착용 레이어 필터를 제공합니다. 타일 선택과 전체 추가/제외는 임시 편집입니다. Framework 공통 하단의 현재 탭만 적용을 눌러 저장하며, 적용하지 않고 창을 닫으면 변경을 버립니다.
 
@@ -53,7 +59,7 @@ Apparel 및 악세사리:
 기존 Def에 comps 목록이 이미 있으면 새 comps 블록을 중복으로 만들지 말고 그 안에 li만 추가합니다. 적용 대상 탭에서 프리셋에 연결된 Def에는 해당 종류의 컴포넌트가 자동 삽입됩니다. 명시적으로 XML 컴포넌트를 추가한 외부 Def는 활성 프리셋을 공유하며, 적용 대상 탭으로 연결한 Def는 해당 프리셋의 텍스처 풀을 사용합니다. 의류 컴포넌트는 Apparel 원본만, 무기 컴포넌트는 Weapon 원본만 선택합니다. 악세사리는 RimWorld의 Apparel Def로 등록된 경우 의류 컴포넌트로 처리됩니다.
 
 [English]
-With Lilly Framework 1.1.345 or later, custom apparel layers ending in _Overhead or _EyeCover are automatically attached to the pawn head render node. The current default layer is Outer.
+With Lilly Framework 1.1.345 or later, custom apparel layers ending in _Overhead or _EyeCover are automatically attached to the pawn head render node. The current default layer is Outer. The random apparel Def declares TorsoUpper/TorsoLower and Behind=false through the Manager extension.
 
 The Framework Target Picker uses four columns: mod, ThingCategory category, target Def tiles, and covered parts. The target item grid uses the shared Framework All / Checked / Unchecked status filters and left-side checkboxes. This mod's own `LillyClothes_RandomTextureApparel` random-apparel Def is included. Any supported Def that already contains RandomTextureComp or RandomTextureWeaponComp is kept checked as a required target and cannot be cleared.
 
@@ -87,5 +93,5 @@ English documentation: https://github.com/RimWorldLilly/Lilly-Random-Apparel/blo
 Source code:
 https://github.com/RimWorldLilly/Lilly-Random-Apparel
 ]]></description>
-  <modVersion IgnoreIfNoMatchingField="True">0.4.76</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">0.4.77</modVersion>
 </ModMetaData>

@@ -4,7 +4,7 @@
 
 - Target RimWorld 1.7 only.
 - PackageId: Lilly.RandomApparel.
-- Required dependencies: Lilly.Framework and Harmony 3.0. Framework is required at runtime and compile time.
+- Required dependencies: Lilly.Framework, Lilly.ApparelLayerManager, and Harmony 3.0. Framework is required at runtime and compile time. Apparel Layer Manager is a required runtime dependency because the random apparel ThingDef references its public extension class in XML.
 - This mod owns the random apparel ThingDef, abstract apparel base, apparel layer, storage category, dedicated tailoring bench, per-preset random source pools, per-item appearance data, and its own Framework preset library.
 - InitializeSettings performs a one-time preset migration from the former shared Lilly-Clothes_TailoringBench reference to LillyRandomApparel_TailoringBench. It changes only that old name and preserves other selected worktables.
 - Optional Lilly-Clothes integration is texture-pool UI only. Lilly-Clothes may wrap RandomApparelSettingsTabProvider.DrawPanel(Rect) through its own Framework custom-tab API.
@@ -18,6 +18,14 @@
 - The random apparel Def must inherit from this repository's own LillyRandomApparel_ClothingBase.
 - When adding a head-attached custom apparel layer, end its DefName with `_Overhead` or `_EyeCover` and use Lilly Framework 1.1.345 or later. Framework handles the global render-node redirection; do not add a consumer Harmony transpiler. Use `EquipmentApparelLayerUtility.IsHeadAttachedLayer(layer)` for code-level classification. The current `Apparel_Layers.xml` defines only `LillyRandomApparel_Layer_Outer`.
 - Its XML recipeUsers default remains LillyRandomApparel_TailoringBench.
+
+## Apparel Layer Manager integration
+
+- About.xml must declare Lilly.ApparelLayerManager as a required dependency and include it in loadAfter. Do not make it optional while a Def references its extension class.
+- The concrete LillyClothes_RandomTextureApparel ThingDef declares Lilly.ApparelLayerManager.ApparelRenderCoverageExtension with TorsoUpper and TorsoLower areas and explicit Behind=false.
+- Keep the current LillyRandomApparel_Layer_Outer, bodyPartGroups, comps, worn graphic path, and saved item texture-selection behavior unchanged unless a separate requirement explicitly changes them.
+- Coverage areas are author-defined semantic metadata. Do not claim texture/body-part inference or active area occlusion; the Manager guide states that area-based occlusion is not implemented yet.
+- Behind=false is intentional: the generic outer-body apparel is rendered in front of the base pawn graphic. Do not omit the field, because an omitted C# bool would default to false but would make the intended public XML contract less explicit.
 
 ## Framework equipment settings
 

@@ -1,11 +1,12 @@
 # Lilly Random Apparel
 
-RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Framework가 필수 의존성입니다.
+RimWorld 1.7용 랜덤 의류 모드입니다. Lilly Framework와 Lilly Apparel Layer Manager가 필수 의존성입니다.
 
 ## 독립 기능과 소유 범위
 
 - 랜덤 의류 Def와 공통 의류 기반 Def를 자체 보유합니다.
 - 전용 의류 레이어와 저장고 카테고리를 자체 보유합니다.
+- Lilly Apparel Layer Manager의 ThingDef 확장을 사용해 랜덤 의상의 몸통 상의·하의 영역과 Behind 동작을 명시합니다.
 - Lilly Framework 1.1.345 이상은 DefName이 _Overhead / _EyeCover로 끝나는 커스텀 레이어를 머리 렌더 노드에 자동 연결합니다. 현재 기본 레이어는 Outer이며, 머리 장식 Def를 추가할 때 이 접미사 규칙을 사용합니다.
 - 전용 수동 재봉 작업대를 자체 보유합니다. 전력이 필요하지 않습니다.
 - 프리셋별 랜덤 텍스처 풀과 생성 아이템별 원본 외형 선택값을 자체 ModSettings 및 ThingComp에 저장합니다.
@@ -42,6 +43,13 @@ Mod Options의 **의류 설정 및 프리셋**을 누르면 Lilly Framework의 �
 - 기존 랜덤 의류 DefName LillyClothes_RandomTextureApparel은 세이브 호환을 위해 유지합니다.
 - 기본 제작 작업대는 전용 재봉 작업대입니다. Framework의 레시피 작업대 탭에서 작업대를 추가하거나 변경할 수 있습니다.
 - 작업대 선택 변경은 recipeMaker.recipeUsers와 Implied RecipeDef를 동기화합니다. 이미 건설된 작업대의 BillStack에 Bill을 일괄 추가하거나 삭제하지 않습니다.
+
+## Apparel Layer Manager 연동
+
+- 필수 의존성: Lilly.ApparelLayerManager. 이 모드는 의상 Def에서 Manager의 공개 ApparelRenderCoverageExtension 클래스를 XML로 참조하므로 선택적 의존성이 아닙니다.
+- LillyClothes_RandomTextureApparel은 TorsoUpper와 TorsoLower를 의미 영역으로 지정하고 Behind를 false로 사용합니다. 따라서 의상은 몸통의 기본 폰 그래픽 앞쪽에 렌더링됩니다.
+- 영역은 텍스처나 신체 부위를 자동 분석한 결과가 아니라 모더가 지정하는 의미적 메타데이터입니다. Manager의 영역 기반 가림 처리는 아직 구현되지 않았으므로, 현재 이 목록만으로 다른 의상이 숨겨지지는 않습니다.
+- 기존 LillyRandomApparel_Layer_Outer, bodyPartGroups, 원본 텍스처 선택 및 세이브 데이터는 변경하지 않습니다.
 
 ## 텍스처 렌더링
 
@@ -104,6 +112,7 @@ Lilly-Clothes가 함께 설치되면 의류 프리셋 관리 창에 랜덤 의�
 - .NET SDK 10.
 - 루트 Build.bat 또는 .github/workflows/build.yml로 빌드합니다.
 - Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0, Lilly.Framework.dll을 참조합니다.
+- Lilly.ApparelLayerManager는 Def XML의 확장 타입을 제공하는 필수 런타임 의존성입니다.
 - 로컬 빌드 시 Lilly-Framework 저장소가 이 모드 폴더의 형제 디렉터리에 있어야 합니다.
 
 ## 라이선스

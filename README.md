@@ -13,6 +13,6 @@ RimWorld 1.7 random apparel mod.
 - Enlarged texture manager with transactional Apply/Cancel editing and a right-side worn-layer filter
 - Matching source textures for worn, ground, and inventory graphics
 
-Lilly Framework is a required dependency. Lilly-Clothes is optional; when both mods are installed, its Apparel Preset Manager can expose this mod's texture manager as a convenience tab.
+Lilly Framework and Lilly Apparel Layer Manager are required dependencies. Lilly-Clothes is optional; when both mods are installed, its Apparel Preset Manager can expose this mod's texture manager as a convenience tab.
 
 The legacy random apparel DefName and item Scribe keys are preserved for save compatibility.

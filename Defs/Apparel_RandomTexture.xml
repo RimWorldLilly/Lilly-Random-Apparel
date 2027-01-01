@@ -9,6 +9,15 @@
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <apparel><wornGraphicPath>Apparel/Lilly/RandomTextureApparel</wornGraphicPath></apparel>
+    <modExtensions>
+      <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+        <areas>
+          <li>TorsoUpper</li>
+          <li>TorsoLower</li>
+        </areas>
+        <Behind>false</Behind>
+      </li>
+    </modExtensions>
     <comps><li Class="Lilly.RandomApparel.RandomTextureCompProperties" /></comps>
   </ThingDef>
 </Defs>

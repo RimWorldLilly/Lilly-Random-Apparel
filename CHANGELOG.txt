@@ -1,3 +1,7 @@
+v0.4.77
+- [통합/의상 렌더링] Lilly Apparel Layer Manager를 필수 의존성으로 추가하고 랜덤 의상 Def에 TorsoUpper/TorsoLower 영역과 Behind=false를 명시.
+- [문서/호환성] 영역이 현재 의미 메타데이터이며 Manager의 영역 가림 기능은 아직 구현되지 않았음을 About, README 및 AI 작업 지침에 기록.
+
 v0.4.76
 - [통합/렌더링] Lilly Framework 1.1.345 이상의 공통 기능을 사용하도록 커스텀 *_Overhead / *_EyeCover 레이어 사용 조건을 문서화. 현재 기본 레이어는 Outer이며 자체 Harmony 렌더 패치는 추가하지 않음.
 - [문서/의존성] 머리 장식 레이어 추가 시 Framework 접미사 규칙과 Mod Options 전역 토글 사용법을 README 및 AI 작업 지침에 기록.
