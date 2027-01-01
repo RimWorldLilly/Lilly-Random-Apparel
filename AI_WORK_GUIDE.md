@@ -16,6 +16,7 @@
 - Keep ThingComp Scribe keys lillyRandomTextureSourceDefName and lillyRandomTexturePath stable.
 - New independent DefNames use the LillyRandomApparel_ prefix: abstract apparel base, layer, category, and tailoring bench.
 - The random apparel Def must inherit from this repository's own LillyRandomApparel_ClothingBase.
+- When adding a head-attached custom apparel layer, end its DefName with `_Overhead` or `_EyeCover` and use Lilly Framework 1.1.345 or later. Framework handles the global render-node redirection; do not add a consumer Harmony transpiler. Use `EquipmentApparelLayerUtility.IsHeadAttachedLayer(layer)` for code-level classification. The current `Apparel_Layers.xml` defines only `LillyRandomApparel_Layer_Outer`.
 - Its XML recipeUsers default remains LillyRandomApparel_TailoringBench.
 
 ## Framework equipment settings
