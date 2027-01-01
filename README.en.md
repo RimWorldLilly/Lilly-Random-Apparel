@@ -1,12 +1,12 @@
 # Lilly Random Apparel
 
-A random apparel mod for RimWorld 1.7. Lilly Framework and Lilly Apparel Layer Manager are required dependencies.
+A random apparel mod for RimWorld 1.7. Lilly Framework and Harmony 3.0 are required dependencies. Lilly Apparel Layer Manager is optional and supplies conditional render metadata only when installed.
 
 ## Independent ownership
 
 - Owns its random apparel Def and abstract apparel base.
 - Owns a dedicated apparel layer, storage category, and manual unpowered tailoring bench.
-- Uses Lilly Apparel Layer Manager's ThingDef extension to declare the random apparel's upper/lower torso coverage and Behind behavior.
+- Optionally uses Lilly Apparel Layer Manager's ThingDef extension for upper/lower torso coverage and Behind metadata when that Manager is installed.
 - Lilly Framework 1.1.345 or later automatically attaches custom layers ending in _Overhead / _EyeCover to the head render node. The current default layer is Outer; use the suffix convention when adding headwear Defs.
 - Owns per-preset random texture pools and per-item source appearance selection.
 - On first launch after the split, migrates the former shared Lilly-Clothes tailoring-bench reference to the dedicated Random-Apparel bench in every preset while preserving other user-selected worktables.
@@ -43,10 +43,10 @@ Existing standalone stat settings are migrated once into the default preset. Ena
 - The dedicated tailoring bench is the default recipe user. Add or change worktables in the Framework's Recipe Worktables tab.
 - Worktable selection synchronizes recipeMaker.recipeUsers and implied RecipeDefs. It does not bulk-add or remove Bills from existing workbench BillStacks.
 
-## Lilly Apparel Layer Manager integration
+## Optional Lilly Apparel Layer Manager metadata
 
-- Required dependency: Lilly.ApparelLayerManager. This mod's apparel Def references the Manager's public ApparelRenderCoverageExtension class in XML, so the dependency cannot be optional.
-- LillyClothes_RandomTextureApparel declares TorsoUpper and TorsoLower and explicitly sets Behind to false. The apparel therefore renders in front of the pawn's base body graphic.
+- Optional integration only: About.xml may keep Lilly.ApparelLayerManager in loadAfter, but must not declare it in modDependencies. Every Manager extension li in Def XML must use `MayRequire="Lilly.ApparelLayerManager"`, so RimWorld ignores the extension when the Manager is absent. No C# compile-time or project reference is used.
+- When the optional Manager is installed, LillyClothes_RandomTextureApparel declares TorsoUpper and TorsoLower and explicitly sets Behind to false. Without it, the apparel keeps its normal vanilla/Framework layer and body-part behavior.
 - Areas are semantic metadata chosen by the mod author, not values inferred from texture pixels or body parts. The Manager's area-based occlusion behavior is not implemented yet, so this list does not currently hide other apparel.
 - The existing LillyRandomApparel_Layer_Outer, bodyPartGroups, source-texture selection, and save data remain unchanged.
 
@@ -111,7 +111,7 @@ Existing item Scribe keys lillyRandomTextureSourceDefName and lillyRandomTexture
 - .NET SDK 10.
 - Build with the root Build.bat or .github/workflows/build.yml.
 - References Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0, and Lilly.Framework.dll.
-- Lilly.ApparelLayerManager is a required runtime dependency that provides the XML extension type.
+- Lilly.ApparelLayerManager is optional. Its Def extension is guarded by MayRequire and no C# or build reference is required.
 - For local builds, clone Lilly-Framework as a sibling directory next to this mod folder.
 
 ## License

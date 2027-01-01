@@ -1,3 +1,7 @@
+v0.4.78
+- [의존성/호환성] Lilly Apparel Layer Manager를 선택적 연동으로 변경. Def 확장은 MayRequire 조건으로 설치된 경우에만 적용하고, 필수 의존성 선언에서 제거.
+- [빌드/코드] C# 및 빌드 파이프라인에서 Manager DLL 참조 없이 작동하도록 유지.
+
 v0.4.77
 - [통합/의상 렌더링] Lilly Apparel Layer Manager를 필수 의존성으로 추가하고 랜덤 의상 Def에 TorsoUpper/TorsoLower 영역과 Behind=false를 명시.
 - [문서/호환성] 영역이 현재 의미 메타데이터이며 Manager의 영역 가림 기능은 아직 구현되지 않았음을 About, README 및 AI 작업 지침에 기록.
