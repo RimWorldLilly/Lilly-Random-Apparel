@@ -58,8 +58,8 @@
 - The Framework settings-window lifecycle callbacks create and discard a working copy. The custom tab uses the EquipmentSettingsTab constructor overload with `ApplyTexturePoolTab` as its fourth argument. The callback writes the working list into its associated active preset when the shared Framework footer's Apply Current Tab action is used. Closing the window without applying discards pending edits. Do not add a duplicate tab-local Apply or Cancel footer. The common Apply Enabled Tabs batch and right-click checklist do not include custom tabs.
 - RandomApparelSettings migrates the legacy global SourceDefNames list into the default Framework preset exactly once. New presets start with a copy of the default preset's pool.
 - The standalone RandomApparelTexturePoolWindow has been removed.
-- Use an enlarged three-pane layout: mod list on the left, apparel tile grid in the center, worn-layer filter on the right.
-- Layer filters are view-only and can select multiple ApparelLayerDefs. An empty selection shows all compatible apparel.
+- Use an enlarged four-pane layout: mod list, ThingCategoryDef hierarchy, apparel tile grid, and worn-layer filter from left to right. Match the Framework Target Picker category column: include ancestor categories, show parent/child nesting, and provide an Uncategorized row.
+- Category and layer filters are view-only. A selected parent category includes targets assigned to its descendants. Layer filters can select multiple ApparelLayerDefs; an empty layer selection shows all compatible apparel.
 - Keep the body-type dropdown and four direction buttons on one horizontal top row.
 - Tile clicks and add/remove-all-visible actions change only the supplied working list; save only in the live integration view or on standalone Apply.
 - Apparel tiles are click surfaces with selected-state highlighting; do not add child checkboxes.

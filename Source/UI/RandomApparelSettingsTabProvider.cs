@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Lilly.Framework.Core;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -10,18 +11,37 @@ namespace Lilly.RandomApparel;
 public static class RandomApparelSettingsTabProvider
 {
     private const float ModPaneWidth = 210f;
+    private const float CategoryPaneWidth = 190f;
     private const float LayerPaneWidth = 230f;
+    private const string AllTexturePoolCategoriesKey = "__ALL_TEXTURE_POOL_CATEGORIES__";
+    private const string UncategorizedTexturePoolCategoriesKey = "__UNCATEGORIZED_TEXTURE_POOL_CATEGORIES__";
     private const float PaneGap = 8f;
     private const float TileGap = 6f;
     private const float TileHeight = 122f;
     private const float MinimumTileWidth = 118f;
 
     private static Vector2 modScroll;
+    private static Vector2 categoryScroll;
     private static Vector2 apparelScroll;
     private static Vector2 layerScroll;
     private static string modSearch = string.Empty;
     private static string apparelSearch = string.Empty;
     private static string selectedModName = string.Empty;
+    private static string selectedCategoryKey = AllTexturePoolCategoriesKey;
+    private static readonly HashSet<string> collapsedCategoryNames = new(StringComparer.Ordinal);
+    private static readonly Dictionary<ThingDef, HashSet<string>> texturePoolCategoryKeysByDef = new();
+    private static readonly Dictionary<string, ThingCategoryDef> texturePoolCategoriesByKey =
+        new(StringComparer.Ordinal);
+    private static bool texturePoolCategoryCacheInitialized;
+
+    private sealed class TexturePoolCategoryTreeRow
+    {
+        public string Key;
+        public string Label;
+        public int Depth;
+        public bool HasChildren;
+    }
+
     private enum TexturePoolFilter
     {
         All,
@@ -66,17 +86,33 @@ public static class RandomApparelSettingsTabProvider
     {
         Rect content = rect.ContractedBy(4f);
         DrawPreviewControls(new Rect(content.x, content.y, content.width, 30f));
+        DrawApparelSearch(new Rect(content.x, content.y + 35f, content.width, 26f));
 
-        float bodyY = content.y + 36f;
+        float bodyY = content.y + 67f;
         float bodyHeight = content.yMax - bodyY;
-        Rect modRect = new(content.x, bodyY, ModPaneWidth, bodyHeight);
-        Rect layerRect = new(content.xMax - LayerPaneWidth, bodyY, LayerPaneWidth, bodyHeight);
+        float availableSideWidth = Mathf.Max(0f,
+            content.width - 240f - PaneGap * 3f);
+        float preferredSideWidth = ModPaneWidth + CategoryPaneWidth + LayerPaneWidth;
+        float sideScale = preferredSideWidth > 0f
+            ? Mathf.Min(1f, availableSideWidth / preferredSideWidth)
+            : 1f;
+        float modWidth = ModPaneWidth * sideScale;
+        float categoryWidth = CategoryPaneWidth * sideScale;
+        float layerWidth = LayerPaneWidth * sideScale;
+
+        Rect modRect = new(content.x, bodyY, modWidth, bodyHeight);
+        Rect categoryRect = new(modRect.xMax + PaneGap, bodyY, categoryWidth, bodyHeight);
+        Rect layerRect = new(content.xMax - layerWidth, bodyY, layerWidth, bodyHeight);
         Rect apparelRect = new(
-            modRect.xMax + PaneGap, bodyY,
-            layerRect.x - modRect.xMax - PaneGap * 2f, bodyHeight);
+            categoryRect.xMax + PaneGap, bodyY,
+            Mathf.Max(0f, layerRect.x - categoryRect.xMax - PaneGap * 2f), bodyHeight);
 
         DrawModPane(modRect);
-        DrawApparelPane(apparelRect, sourceDefNames, saveImmediately);
+        List<ThingDef> searchTargets = GetApparelForSelectedMod()
+            .Where(def => MatchesSearch(def, apparelSearch))
+            .ToList();
+        DrawCategoryPane(categoryRect, searchTargets, sourceDefNames);
+        DrawApparelPane(apparelRect, searchTargets, sourceDefNames, saveImmediately);
         DrawLayerPane(layerRect);
     }
 
@@ -156,6 +192,24 @@ public static class RandomApparelSettingsTabProvider
         return selected;
     }
 
+    private static void DrawApparelSearch(Rect rect)
+    {
+        Widgets.Label(new Rect(rect.x, rect.y, 58f, rect.height),
+            "LillyRandomApparel_SearchLabel".Translate());
+
+        string previousSearch = apparelSearch ?? string.Empty;
+        apparelSearch = Widgets.TextField(
+            new Rect(rect.x + 62f, rect.y, Mathf.Max(0f, rect.width - 62f), rect.height),
+            previousSearch);
+
+        if (!string.Equals(previousSearch, apparelSearch, StringComparison.Ordinal))
+        {
+            selectedCategoryKey = AllTexturePoolCategoriesKey;
+            categoryScroll = Vector2.zero;
+            apparelScroll = Vector2.zero;
+        }
+    }
+
     private static void DrawModPane(Rect rect)
     {
         Widgets.DrawMenuSection(rect);
@@ -205,8 +259,407 @@ public static class RandomApparelSettingsTabProvider
         if (Widgets.ButtonInvisible(rect))
         {
             selectedModName = modName;
+            selectedCategoryKey = AllTexturePoolCategoriesKey;
+            categoryScroll = Vector2.zero;
             apparelScroll = Vector2.zero;
         }
+    }
+
+    private static void DrawCategoryPane(
+        Rect rect, List<ThingDef> searchTargets, List<string> sourceDefNames)
+    {
+        Widgets.DrawMenuSection(rect);
+        Rect content = rect.ContractedBy(4f);
+        Widgets.Label(new Rect(content.x, content.y, content.width, 22f),
+            "LillyFramework_TargetPickerCategories".Translate());
+
+        EnsureTexturePoolCategoryCache();
+        HashSet<string> availableCategoryKeys = new(StringComparer.Ordinal);
+        bool hasUncategorized = false;
+        foreach (ThingDef target in searchTargets ?? new List<ThingDef>())
+        {
+            if (!texturePoolCategoryKeysByDef.TryGetValue(
+                target, out HashSet<string> categoryKeys) || categoryKeys.Count == 0)
+            {
+                hasUncategorized = true;
+                continue;
+            }
+
+            foreach (string key in categoryKeys)
+                availableCategoryKeys.Add(key);
+        }
+
+        List<ThingCategoryDef> categories = texturePoolCategoriesByKey
+            .Where(entry => availableCategoryKeys.Contains(entry.Key))
+            .Select(entry => entry.Value)
+            .Where(category => category != null)
+            .OrderBy(category => ThingCategoryHierarchyUtility.GetPath(category),
+                StringComparer.OrdinalIgnoreCase)
+            .ThenBy(category => category.defName, StringComparer.Ordinal)
+            .ToList();
+        List<TexturePoolCategoryTreeRow> allRows = BuildTexturePoolCategoryTreeRows(categories);
+        List<ThingDef> uncategorizedTargets = hasUncategorized
+            ? searchTargets.Where(HasNoTexturePoolCategory).ToList()
+            : new List<ThingDef>();
+
+        Rect listRect = new(content.x, content.y + 24f,
+            content.width, Mathf.Max(0f, content.height - 24f));
+        const float rowHeight = 26f;
+        bool expandForSearch = !string.IsNullOrWhiteSpace(apparelSearch);
+        List<TexturePoolCategoryTreeRow> visibleRows = new();
+        int hiddenByCollapsedDepth = -1;
+        foreach (TexturePoolCategoryTreeRow candidate in allRows)
+        {
+            if (!expandForSearch && hiddenByCollapsedDepth >= 0)
+            {
+                if (candidate.Depth > hiddenByCollapsedDepth)
+                    continue;
+                hiddenByCollapsedDepth = -1;
+            }
+
+            visibleRows.Add(candidate);
+            if (!expandForSearch && candidate.HasChildren
+                && collapsedCategoryNames.Contains(candidate.Key))
+                hiddenByCollapsedDepth = candidate.Depth;
+        }
+
+        int rowCount = 1 + visibleRows.Count + (hasUncategorized ? 1 : 0);
+        Rect viewRect = new(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
+            Mathf.Max(listRect.height, rowCount * rowHeight + 4f));
+        Widgets.BeginScrollView(listRect, ref categoryScroll, viewRect);
+
+        DrawTexturePoolCategorySummaryRow(
+            new Rect(0f, 0f, viewRect.width, rowHeight),
+            "LillyFramework_TargetPickerAllCategories".Translate(),
+            searchTargets ?? new List<ThingDef>(),
+            sourceDefNames,
+            selectedCategoryKey == AllTexturePoolCategoriesKey,
+            () =>
+            {
+                selectedCategoryKey = AllTexturePoolCategoriesKey;
+                apparelScroll = Vector2.zero;
+            },
+            "LillyFramework_TargetPickerAllCategoriesTooltip".Translate().ToString());
+
+        int firstRow = Mathf.Max(0, Mathf.FloorToInt(categoryScroll.y / rowHeight) - 1);
+        int lastRow = Mathf.Min(rowCount,
+            Mathf.CeilToInt((categoryScroll.y + listRect.height) / rowHeight) + 1);
+        for (int row = firstRow; row < lastRow; row++)
+        {
+            if (row == 0)
+                continue;
+
+            float rowY = row * rowHeight;
+            if (row <= visibleRows.Count)
+            {
+                TexturePoolCategoryTreeRow treeRow = visibleRows[row - 1];
+                ThingCategoryDef category = texturePoolCategoriesByKey.TryGetValue(
+                    treeRow.Key, out ThingCategoryDef resolvedCategory)
+                    ? resolvedCategory
+                    : null;
+                List<ThingDef> categoryTargets = searchTargets
+                    .Where(target => HasTexturePoolCategory(target, treeRow.Key))
+                    .ToList();
+                DrawTexturePoolCategoryTreeRow(
+                    new Rect(0f, rowY, viewRect.width, rowHeight),
+                    treeRow,
+                    categoryTargets,
+                    sourceDefNames,
+                    selectedCategoryKey == treeRow.Key,
+                    allRows,
+                    expandForSearch,
+                    category);
+            }
+            else if (hasUncategorized && row == visibleRows.Count + 1)
+            {
+                DrawTexturePoolCategorySummaryRow(
+                    new Rect(0f, rowY, viewRect.width, rowHeight),
+                    "LillyFramework_TargetPickerUncategorized".Translate(),
+                    uncategorizedTargets,
+                    sourceDefNames,
+                    selectedCategoryKey == UncategorizedTexturePoolCategoriesKey,
+                    () =>
+                    {
+                        selectedCategoryKey = UncategorizedTexturePoolCategoriesKey;
+                        apparelScroll = Vector2.zero;
+                    },
+                    "LillyFramework_TargetPickerUncategorizedTooltip".Translate().ToString());
+            }
+        }
+
+        if (rowCount == 1 && (searchTargets == null || searchTargets.Count == 0))
+        {
+            Widgets.Label(new Rect(4f, rowHeight + 2f,
+                viewRect.width - 8f, 24f), "LillyFramework_NoResults".Translate());
+        }
+
+        Widgets.EndScrollView();
+    }
+
+    private static void DrawTexturePoolCategorySummaryRow(
+        Rect rect,
+        string label,
+        List<ThingDef> groupTargets,
+        List<string> sourceDefNames,
+        bool activeFilter,
+        Action selectFilter,
+        string tooltip)
+    {
+        if (activeFilter)
+            Widgets.DrawHighlightSelected(rect);
+        else if (Mouse.IsOver(rect))
+            Widgets.DrawHighlight(rect);
+
+        int selectedCount = CountTexturePoolItems(groupTargets, sourceDefNames);
+        string rowLabel = label + " (" + selectedCount + "/" + groupTargets.Count + ")";
+        Rect labelRect = new(rect.x + 4f, rect.y + 2f,
+            Mathf.Max(0f, rect.width - 8f), rect.height - 4f);
+        Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, rowLabel));
+        if (Widgets.ButtonInvisible(rect))
+            selectFilter?.Invoke();
+
+        TooltipHandler.TipRegion(rect,
+            tooltip + "\n" + "LillyRandomApparel_PoolCount"
+                .Translate(selectedCount, groupTargets.Count).ToString());
+    }
+
+    private static void DrawTexturePoolCategoryTreeRow(
+        Rect rect,
+        TexturePoolCategoryTreeRow row,
+        List<ThingDef> categoryTargets,
+        List<string> sourceDefNames,
+        bool activeFilter,
+        List<TexturePoolCategoryTreeRow> allRows,
+        bool expandForSearch,
+        ThingCategoryDef category)
+    {
+        if (activeFilter)
+            Widgets.DrawHighlightSelected(rect);
+        else if (Mouse.IsOver(rect))
+            Widgets.DrawHighlight(rect);
+
+        int selectedCount = CountTexturePoolItems(categoryTargets, sourceDefNames);
+        string rowLabel = row.Label + " (" + selectedCount + "/" + categoryTargets.Count + ")";
+        float indent = Mathf.Min(row.Depth * 11f, rect.width * 0.35f);
+        Rect disclosureRect = new(rect.x + 5f + indent, rect.y + 4f, 18f, 18f);
+        bool expanded = expandForSearch || !collapsedCategoryNames.Contains(row.Key);
+
+        if (row.HasChildren)
+        {
+            Texture2D disclosureTexture = expanded ? TexButton.Collapse : TexButton.Reveal;
+            bool disclosureClicked = Widgets.ButtonImage(disclosureRect, disclosureTexture, true, null);
+            if (!expandForSearch && disclosureClicked)
+            {
+                if (expanded)
+                {
+                    collapsedCategoryNames.Add(row.Key);
+                    if (IsTexturePoolCategoryDescendant(allRows, row.Key, selectedCategoryKey))
+                        selectedCategoryKey = row.Key;
+                }
+                else
+                {
+                    collapsedCategoryNames.Remove(row.Key);
+                }
+
+                categoryScroll = Vector2.zero;
+                apparelScroll = Vector2.zero;
+            }
+        }
+
+        Rect labelRect = new(disclosureRect.xMax, rect.y + 2f,
+            Mathf.Max(0f, rect.xMax - disclosureRect.xMax - 4f), rect.height - 4f);
+        Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, rowLabel));
+        if (Widgets.ButtonInvisible(labelRect))
+        {
+            selectedCategoryKey = row.Key;
+            apparelScroll = Vector2.zero;
+        }
+
+        string tooltip = category == null
+            ? row.Label
+            : ThingCategoryHierarchyUtility.GetPath(category)
+                + "\nDefName: " + category.defName;
+        TooltipHandler.TipRegion(rect,
+            tooltip + "\n" + "LillyRandomApparel_PoolCount"
+                .Translate(selectedCount, categoryTargets.Count).ToString());
+    }
+
+    private static List<TexturePoolCategoryTreeRow> BuildTexturePoolCategoryTreeRows(
+        List<ThingCategoryDef> categories)
+    {
+        Dictionary<string, ThingCategoryDef> categoriesByKey =
+            new(StringComparer.Ordinal);
+        foreach (ThingCategoryDef category in categories ?? new List<ThingCategoryDef>())
+        {
+            if (category != null && !string.IsNullOrWhiteSpace(category.defName)
+                && !categoriesByKey.ContainsKey(category.defName))
+                categoriesByKey.Add(category.defName, category);
+        }
+
+        Dictionary<string, List<ThingCategoryDef>> childrenByParent =
+            new(StringComparer.Ordinal);
+        foreach (ThingCategoryDef category in categoriesByKey.Values)
+        {
+            ThingCategoryDef parent = category.parent;
+            string parentKey = parent != null && parent != ThingCategoryDefOf.Root
+                && categoriesByKey.ContainsKey(parent.defName)
+                ? parent.defName
+                : string.Empty;
+            if (!childrenByParent.TryGetValue(parentKey, out List<ThingCategoryDef> children))
+                childrenByParent[parentKey] = children = new List<ThingCategoryDef>();
+            children.Add(category);
+        }
+
+        foreach (List<ThingCategoryDef> children in childrenByParent.Values)
+        {
+            children.Sort((left, right) =>
+            {
+                int label = StringComparer.OrdinalIgnoreCase.Compare(
+                    GetTexturePoolCategoryLabel(left), GetTexturePoolCategoryLabel(right));
+                return label != 0
+                    ? label
+                    : StringComparer.Ordinal.Compare(left.defName, right.defName);
+            });
+        }
+
+        List<TexturePoolCategoryTreeRow> rows = new();
+        HashSet<string> visited = new(StringComparer.Ordinal);
+        if (childrenByParent.TryGetValue(string.Empty, out List<ThingCategoryDef> roots))
+        {
+            foreach (ThingCategoryDef root in roots)
+                AddTexturePoolCategoryTreeNode(root, 0, childrenByParent, visited, rows);
+        }
+
+        // Include disconnected or cyclic category nodes deterministically without looping forever.
+        foreach (ThingCategoryDef category in categoriesByKey.Values
+            .Where(item => !visited.Contains(item.defName))
+            .OrderBy(GetTexturePoolCategoryLabel, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.defName, StringComparer.Ordinal))
+            AddTexturePoolCategoryTreeNode(category, 0, childrenByParent, visited, rows);
+
+        return rows;
+    }
+
+    private static void AddTexturePoolCategoryTreeNode(
+        ThingCategoryDef category,
+        int depth,
+        Dictionary<string, List<ThingCategoryDef>> childrenByParent,
+        HashSet<string> visited,
+        List<TexturePoolCategoryTreeRow> rows)
+    {
+        if (category == null || !visited.Add(category.defName))
+            return;
+
+        bool hasChildren = childrenByParent.TryGetValue(category.defName,
+            out List<ThingCategoryDef> children) && children.Count > 0;
+        rows.Add(new TexturePoolCategoryTreeRow
+        {
+            Key = category.defName,
+            Label = GetTexturePoolCategoryLabel(category),
+            Depth = depth,
+            HasChildren = hasChildren
+        });
+
+        if (!hasChildren)
+            return;
+
+        foreach (ThingCategoryDef child in children)
+            AddTexturePoolCategoryTreeNode(child, depth + 1, childrenByParent, visited, rows);
+    }
+
+    private static bool IsTexturePoolCategoryDescendant(
+        List<TexturePoolCategoryTreeRow> rows,
+        string ancestorKey,
+        string candidateKey)
+    {
+        if (string.IsNullOrWhiteSpace(candidateKey)
+            || string.Equals(ancestorKey, candidateKey, StringComparison.Ordinal))
+            return false;
+
+        int ancestorIndex = rows.FindIndex(row => row.Key == ancestorKey);
+        if (ancestorIndex < 0)
+            return false;
+
+        int ancestorDepth = rows[ancestorIndex].Depth;
+        for (int i = ancestorIndex + 1; i < rows.Count; i++)
+        {
+            if (rows[i].Depth <= ancestorDepth)
+                break;
+            if (string.Equals(rows[i].Key, candidateKey, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static int CountTexturePoolItems(
+        IEnumerable<ThingDef> targets, List<string> sourceDefNames)
+    {
+        if (targets == null || sourceDefNames == null)
+            return 0;
+
+        return targets.Count(target => target != null
+            && sourceDefNames.Contains(target.defName));
+    }
+
+    private static string GetTexturePoolCategoryLabel(ThingCategoryDef category)
+    {
+        if (category == null)
+            return string.Empty;
+
+        string label = category.LabelCap.ToString();
+        return string.IsNullOrWhiteSpace(label) ? category.defName : label;
+    }
+
+    private static void EnsureTexturePoolCategoryCache()
+    {
+        if (texturePoolCategoryCacheInitialized)
+            return;
+
+        texturePoolCategoryCacheInitialized = true;
+        foreach (ThingDef target in GetAllApparel())
+        {
+            HashSet<string> keys = new(StringComparer.Ordinal);
+            if (target?.thingCategories != null)
+            {
+                foreach (ThingCategoryDef directCategory in target.thingCategories)
+                {
+                    foreach (ThingCategoryDef ancestor
+                        in ThingCategoryHierarchyUtility.GetAncestors(directCategory))
+                    {
+                        if (ancestor == null || ancestor == ThingCategoryDefOf.Root
+                            || string.IsNullOrWhiteSpace(ancestor.defName))
+                            continue;
+
+                        keys.Add(ancestor.defName);
+                        texturePoolCategoriesByKey[ancestor.defName] = ancestor;
+                    }
+                }
+            }
+
+            texturePoolCategoryKeysByDef[target] = keys;
+        }
+    }
+
+    private static bool HasNoTexturePoolCategory(ThingDef target)
+    {
+        return !texturePoolCategoryKeysByDef.TryGetValue(
+            target, out HashSet<string> keys) || keys.Count == 0;
+    }
+
+    private static bool HasTexturePoolCategory(ThingDef target, string categoryKey)
+    {
+        return texturePoolCategoryKeysByDef.TryGetValue(
+            target, out HashSet<string> keys) && keys.Contains(categoryKey);
+    }
+
+    private static bool MatchesSelectedTexturePoolCategory(ThingDef target)
+    {
+        if (selectedCategoryKey == AllTexturePoolCategoriesKey)
+            return true;
+        if (selectedCategoryKey == UncategorizedTexturePoolCategoriesKey)
+            return HasNoTexturePoolCategory(target);
+        return HasTexturePoolCategory(target, selectedCategoryKey);
     }
 
     private static void DrawLayerPane(Rect rect)
@@ -271,18 +724,11 @@ public static class RandomApparelSettingsTabProvider
         Widgets.Label(new Rect(content.x, content.yMax - 22f, content.width, 20f), status);
     }
 
-    private static void DrawApparelPane(Rect rect, List<string> sourceDefNames, bool saveImmediately)
+    private static void DrawApparelPane(
+        Rect rect, List<ThingDef> searchTargets, List<string> sourceDefNames, bool saveImmediately)
     {
         Widgets.DrawMenuSection(rect);
         Rect content = rect.ContractedBy(8f);
-
-        Widgets.Label(new Rect(content.x, content.y, 58f, 26f),
-            "LillyRandomApparel_SearchLabel".Translate());
-        const float countWidth = 210f;
-        float searchWidth = Mathf.Max(120f, content.width - 58f - countWidth - 8f);
-        apparelSearch = Widgets.TextField(
-            new Rect(content.x + 62f, content.y, searchWidth, 26f),
-            apparelSearch ?? string.Empty);
 
         float filterY = content.y + 31f;
         Widgets.Label(new Rect(content.x, filterY, 70f, 26f),
@@ -300,14 +746,13 @@ public static class RandomApparelSettingsTabProvider
             new Rect(filterOptionsX + filterOptionWidth * 2f, filterY, filterOptionWidth, 26f),
             "LillyRandomApparel_PoolFilterNotSelected".Translate(), TexturePoolFilter.NotSelected);
 
-        List<ThingDef> visible = GetApparelForSelectedMod()
-            .Where(def => MatchesSearch(def, apparelSearch))
+        List<ThingDef> visible = (searchTargets ?? new List<ThingDef>())
+            .Where(MatchesSelectedTexturePoolCategory)
             .Where(MatchesLayerFilter)
             .Where(def => MatchesPoolFilter(def, sourceDefNames))
             .ToList();
 
-        Rect countRect = new(content.x + 66f + searchWidth, content.y,
-            countWidth, 26f);
+        Rect countRect = new(content.x, content.y, content.width, 26f);
         Widgets.Label(countRect,
             "LillyRandomApparel_PoolCount".Translate(sourceDefNames.Count, visible.Count));
 
@@ -569,8 +1014,32 @@ public static class RandomApparelSettingsTabProvider
     {
         if (string.IsNullOrWhiteSpace(search))
             return true;
+        if (def == null)
+            return false;
 
-        return (def.label ?? string.Empty).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0
-            || def.defName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+        if ((def.label ?? string.Empty).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0
+            || def.defName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+            return true;
+
+        EnsureTexturePoolCategoryCache();
+        if (!texturePoolCategoryKeysByDef.TryGetValue(
+            def, out HashSet<string> categoryKeys))
+            return false;
+
+        foreach (string key in categoryKeys)
+        {
+            if (!texturePoolCategoriesByKey.TryGetValue(
+                key, out ThingCategoryDef category) || category == null)
+                continue;
+
+            if (category.defName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0
+                || GetTexturePoolCategoryLabel(category).IndexOf(
+                    search, StringComparison.OrdinalIgnoreCase) >= 0
+                || ThingCategoryHierarchyUtility.GetPath(category).IndexOf(
+                    search, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+        }
+
+        return false;
     }
 }
