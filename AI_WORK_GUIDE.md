@@ -59,7 +59,7 @@
 - RandomApparelSettings migrates the legacy global SourceDefNames list into the default Framework preset exactly once. New presets start with a copy of the default preset's pool.
 - The standalone RandomApparelTexturePoolWindow has been removed.
 - Use an enlarged four-pane layout: mod list, ThingCategoryDef hierarchy, apparel tile grid, and worn-layer filter from left to right. Match the Framework Target Picker category column: include ancestor categories, show parent/child nesting, and provide an Uncategorized row.
-- Category and layer filters are view-only. A selected parent category includes targets assigned to its descendants. Layer filters can select multiple ApparelLayerDefs; an empty layer selection shows all compatible apparel.
+- Category and layer filters are view-only and use the current mod/search candidate set. A selected parent category includes targets assigned to its descendants. Layer choices are collected from apparel in that same candidate set; changing the mod or search clears both category and layer selections. Layer filters can select multiple ApparelLayerDefs; an empty layer selection shows all compatible apparel.
 - Keep the body-type dropdown and four direction buttons on one horizontal top row.
 - Tile clicks and add/remove-all-visible actions change only the supplied working list; save only in the live integration view or on standalone Apply.
 - Apparel tiles are click surfaces with selected-state highlighting; do not add child checkboxes.

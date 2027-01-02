@@ -54,7 +54,6 @@ public static class RandomApparelSettingsTabProvider
     private static Rot4 previewDirection = Rot4.South;
     private static readonly HashSet<string> selectedLayerNames = new(StringComparer.Ordinal);
     private static List<ThingDef> cachedAllApparel;
-    private static List<ApparelLayerDef> cachedAvailableLayers;
 
     // Live shared view used by the optional Lilly-Clothes integration tab.
     public static void DrawPanel(Rect rect)
@@ -113,7 +112,7 @@ public static class RandomApparelSettingsTabProvider
             .ToList();
         DrawCategoryPane(categoryRect, searchTargets, sourceDefNames);
         DrawApparelPane(apparelRect, searchTargets, sourceDefNames, saveImmediately);
-        DrawLayerPane(layerRect);
+        DrawLayerPane(layerRect, searchTargets);
     }
 
     private static void DrawPreviewControls(Rect rect)
@@ -205,8 +204,10 @@ public static class RandomApparelSettingsTabProvider
         if (!string.Equals(previousSearch, apparelSearch, StringComparison.Ordinal))
         {
             selectedCategoryKey = AllTexturePoolCategoriesKey;
+            selectedLayerNames.Clear();
             categoryScroll = Vector2.zero;
             apparelScroll = Vector2.zero;
+            layerScroll = Vector2.zero;
         }
     }
 
@@ -260,8 +261,10 @@ public static class RandomApparelSettingsTabProvider
         {
             selectedModName = modName;
             selectedCategoryKey = AllTexturePoolCategoriesKey;
+            selectedLayerNames.Clear();
             categoryScroll = Vector2.zero;
             apparelScroll = Vector2.zero;
+            layerScroll = Vector2.zero;
         }
     }
 
@@ -662,7 +665,7 @@ public static class RandomApparelSettingsTabProvider
         return HasTexturePoolCategory(target, selectedCategoryKey);
     }
 
-    private static void DrawLayerPane(Rect rect)
+    private static void DrawLayerPane(Rect rect, List<ThingDef> searchTargets)
     {
         Widgets.DrawMenuSection(rect);
         Rect content = rect.ContractedBy(8f);
@@ -676,7 +679,7 @@ public static class RandomApparelSettingsTabProvider
             apparelScroll = Vector2.zero;
         }
 
-        List<ApparelLayerDef> layers = GetAvailableLayers();
+        List<ApparelLayerDef> layers = GetAvailableLayers(searchTargets);
         Rect listRect = new(content.x, content.y + 58f,
             content.width, content.height - 58f);
         const float rowHeight = 30f;
@@ -956,12 +959,9 @@ public static class RandomApparelSettingsTabProvider
                 && selectedLayerNames.Contains(layer.defName));
     }
 
-    private static List<ApparelLayerDef> GetAvailableLayers()
+    private static List<ApparelLayerDef> GetAvailableLayers(IEnumerable<ThingDef> targets)
     {
-        if (cachedAvailableLayers != null)
-            return cachedAvailableLayers;
-
-        cachedAvailableLayers = GetAllApparel()
+        return (targets ?? Enumerable.Empty<ThingDef>())
             .Where(def => def?.apparel?.layers != null)
             .SelectMany(def => def.apparel.layers)
             .Where(layer => layer != null)
@@ -970,8 +970,6 @@ public static class RandomApparelSettingsTabProvider
             .ThenBy(layer => layer.label, StringComparer.OrdinalIgnoreCase)
             .ThenBy(layer => layer.defName, StringComparer.Ordinal)
             .ToList();
-
-        return cachedAvailableLayers;
     }
 
     private static List<ThingDef> GetApparelForSelectedMod()
