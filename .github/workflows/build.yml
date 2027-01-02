@@ -49,10 +49,14 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Could not find the latest commit for $dllPath." }
             $dllCommit = if ($dllCommit) { $dllCommit.Trim() } else { "" }
             if ([string]::IsNullOrWhiteSpace($dllCommit)) { Write-Host "No committed build history for $dllPath"; $shouldBuild = $true; break }
-            git merge-base --is-ancestor $sourceCommit $dllCommit
-            $ancestorExitCode = $LASTEXITCODE
-            if ($ancestorExitCode -eq 1) { Write-Host "C# sources are newer than $dllPath"; $shouldBuild = $true; break }
-            if ($ancestorExitCode -ne 0) { throw "Could not compare source and DLL history for $dllPath (exit $ancestorExitCode)." }
+            $mergeBase = (git merge-base $sourceCommit $dllCommit)
+            if ($LASTEXITCODE -ne 0) { throw "Could not find a common ancestor for source and DLL history for $dllPath." }
+            $mergeBase = if ($mergeBase) { $mergeBase.Trim() } else { "" }
+            if (-not [string]::Equals($mergeBase, $sourceCommit, [StringComparison]::OrdinalIgnoreCase)) {
+              Write-Host "C# sources are newer than $dllPath"
+              $shouldBuild = $true
+              break
+            }
           }
           if ($shouldBuild) {
             Write-Host "A build is required."

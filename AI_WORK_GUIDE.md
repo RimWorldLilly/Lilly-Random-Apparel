@@ -106,7 +106,7 @@
 ## Build and logging
 
 - Use .NET SDK 10 and Source/LillyRandomApparel.csproj.
-- In PowerShell build checks, set `$PSNativeCommandUseErrorActionPreference = $false` when native command exit codes are handled explicitly. In particular, `git merge-base --is-ancestor` exit code 1 means the DLL is older than the C# sources and a build is required; it is not a script error.
+- In PowerShell build checks, prefer `git merge-base <sourceCommit> <dllCommit>` and compare its returned SHA with `<sourceCommit>` to determine whether the DLL includes the latest C# sources. Avoid `git merge-base --is-ancestor` here because its expected exit code 1 can become the script's final process exit code even when the branch correctly decides to build.
 - Reference Assembly-CSharp.dll, UnityStubs.dll, Harmony 3.0, and Lilly.Framework.dll.
 - Build paths must be relative to the mod root. Do not hardcode a drive letter.
 - Check out Lilly-Framework and build against its current Assemblies/Lilly.Framework.dll.
